@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Perspective Pro v3.3 — Ultimate Offline Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='4' fill='%2322d3ee'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='6' fill='none' stroke='%23f472b6' stroke-width='2'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='6' fill='none' stroke='%23fbbf24' stroke-width='2' transform='rotate(60 16 16)'/%3E%3C/svg%3E">
+<style>
+:root{
+--bg:#050b18;--bg2:#081226;--sur:#0b1a30;--sur2:#102341;--ov:#152c50;--scrim:rgba(3,7,16,.72);
+--cy:#22d3ee;--bl:#60a5fa;--vi:#a78bfa;--mg:#f472b6;--am:#fbbf24;--gr:#34d399;--rd:#f87171;--or:#fb923c;--tl:#2dd4bf;--lm:#a3e635;--gd:#facc15;
+--tx:#e7ecf5;--mu:#8fa3bf;--dim:#5b6f8d;--line:#1d3456;
+--grad:linear-gradient(100deg,#22d3ee,#60a5fa 35%,#a78bfa 65%,#f472b6);
+--grad2:linear-gradient(135deg,#06b6d4,#8b5cf6,#ec4899);
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,monospace;
+--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+--r:14px;--hh:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:14px;overflow-x:hidden;min-height:100vh}
+::selection{background:#22d3ee44;color:#fff}
+*{scrollbar-width:thin;scrollbar-color:#2b4a7a #0a1526}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:#0a1526;border-radius:8px}
+*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#22d3ee,#a78bfa);border-radius:8px;border:2px solid #0a1526}
+*::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#67e8f9,#f472b6)}
+
+/* ============ INTRO / LOGIN OVERLAY ============ */
+#introOverlay{position:fixed;inset:0;z-index:200;background:var(--bg);overflow-y:auto;overflow-x:hidden}
+#introOverlay.hidden{display:none}
+#introBg{position:fixed;inset:0;z-index:0;pointer-events:none}
+#introBgCanvas{position:absolute;inset:0;width:100%;height:100%}
+#introBg .aur{position:absolute;border-radius:50%;filter:blur(120px);opacity:.25;mix-blend-mode:screen}
+#introBg .a1{width:60vw;height:60vw;left:-20vw;top:-20vw;background:radial-gradient(circle,#0ea5e9,#7c3aed 60%,transparent 70%);animation:drift1 30s ease-in-out infinite alternate}
+#introBg .a2{width:50vw;height:50vw;right:-15vw;top:30vh;background:radial-gradient(circle,#db2777,#f59e0b 65%,transparent 72%);animation:drift2 38s ease-in-out infinite alternate}
+#introBg .a3{width:45vw;height:45vw;left:30vw;bottom:-15vw;background:radial-gradient(circle,#059669,#0891b2 60%,transparent 70%);animation:drift1 42s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(10vw,8vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-9vw,-7vh) scale(.9)}}
+
+#introContent{position:relative;z-index:2;min-height:100vh;padding:40px 20px;display:flex;flex-direction:column;align-items:center;gap:30px}
+
+.hero{width:100%;max-width:1200px;text-align:center;padding:40px 20px;animation:fadeUp .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.3);border-radius:999px;font-size:12px;color:var(--cy);font-family:var(--mono);margin-bottom:24px;backdrop-filter:blur(10px);animation:fadeUp .9s .1s both}
+.hero-badge i{width:8px;height:8px;border-radius:50%;background:var(--gr);box-shadow:0 0 12px var(--gr);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.hero-logo{width:120px;height:120px;margin:0 auto 24px;position:relative;animation:fadeUp .9s .2s both}
+.hero-logo svg{width:100%;height:100%;filter:drop-shadow(0 0 30px rgba(34,211,238,.5))}
+.hero-logo .orbit{position:absolute;inset:0;animation:spinlogo 12s linear infinite}
+.hero-logo .orbit.o2{animation-duration:18s;animation-direction:reverse}
+.hero-logo .orbit.o3{animation-duration:24s}
+@keyframes spinlogo{to{transform:rotate(360deg)}}
+.hero h1{font-size:clamp(32px,6vw,64px);font-weight:900;letter-spacing:-1px;line-height:1.05;margin-bottom:16px;animation:fadeUp .9s .3s both}
+.hero h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.hero h1 .version{display:inline-block;font-size:.4em;vertical-align:middle;background:var(--grad2);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:8px;font-weight:700}
+.hero-sub{font-size:clamp(14px,2vw,18px);color:var(--mu);max-width:720px;margin:0 auto 32px;line-height:1.6;animation:fadeUp .9s .4s both}
+.hero-stats{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-bottom:40px;animation:fadeUp .9s .5s both}
+.hstat{text-align:center;padding:16px 24px;background:rgba(11,26,48,.6);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);min-width:140px;transition:.3s}
+.hstat:hover{transform:translateY(-4px);border-color:var(--cy);box-shadow:0 10px 30px rgba(34,211,238,.15)}
+.hstat b{display:block;font-size:28px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-family:var(--mono)}
+.hstat span{font-size:11px;color:var(--mu);letter-spacing:.5px;text-transform:uppercase}
+
+.hero-canvas-wrap{width:100%;max-width:900px;aspect-ratio:16/9;margin:0 auto 30px;border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 80px rgba(34,211,238,.1);animation:fadeUp .9s .6s both}
+#heroCanvas{width:100%;height:100%;display:block;background:radial-gradient(ellipse at center,#0a1a30 0%,#050b18 100%)}
+.hero-canvas-wrap .corner{position:absolute;width:30px;height:30px;border:2px solid var(--cy);opacity:.7}
+.hero-canvas-wrap .c1{top:12px;left:12px;border-right:0;border-bottom:0}
+.hero-canvas-wrap .c2{top:12px;right:12px;border-left:0;border-bottom:0}
+.hero-canvas-wrap .c3{bottom:12px;left:12px;border-right:0;border-top:0}
+.hero-canvas-wrap .c4{bottom:12px;right:12px;border-left:0;border-top:0}
+.hero-canvas-wrap .scan{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 0%,rgba(120,220,255,.05) 50%,transparent 100%);background-size:100% 200px;animation:scan 6s linear infinite}
+@keyframes scan{to{background-position:0 600px}}
+.hero-canvas-label{position:absolute;bottom:16px;left:16px;background:rgba(5,11,24,.85);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-family:var(--mono);font-size:11px;color:var(--cy);display:flex;align-items:center;gap:8px}
+.hero-canvas-label i{width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 10px var(--gr);animation:pulse 1.4s infinite}
+
+.tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;width:100%;max-width:1100px;margin:0 auto;animation:fadeUp .9s .7s both}
+.track-card{background:linear-gradient(160deg,rgba(11,26,48,.8),rgba(8,18,38,.9));border:1px solid var(--line);border-radius:20px;padding:28px;cursor:pointer;transition:.3s;position:relative;overflow:hidden;backdrop-filter:blur(10px)}
+.track-card::before{content:"";position:absolute;inset:0;background:var(--tc,var(--grad));opacity:0;transition:.3s;z-index:0}
+.track-card:hover{transform:translateY(-6px);border-color:var(--tcy,var(--cy));box-shadow:0 20px 50px rgba(0,0,0,.4),0 0 40px var(--tcg,rgba(34,211,238,.2))}
+.track-card:hover::before{opacity:.08}
+.track-card > *{position:relative;z-index:1}
+.track-card .num{font-family:var(--mono);font-size:11px;color:var(--tcy,var(--cy));letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.track-card .num i{width:24px;height:24px;border-radius:8px;background:var(--tcy,var(--cy));opacity:.15;display:flex;align-items:center;justify-content:center;font-size:14px}
+.track-card h3{font-size:20px;font-weight:800;margin-bottom:10px;color:#fff}
+.track-card p{font-size:13px;color:var(--mu);line-height:1.6;margin-bottom:18px}
+.track-card .cta{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:var(--tc,var(--grad));border-radius:10px;color:#fff;font-weight:700;font-size:13px;transition:.2s}
+.track-card:hover .cta{transform:translateX(4px)}
+.track-card.selected{border-color:var(--tcy,var(--cy));box-shadow:0 0 30px var(--tcg,rgba(34,211,238,.3))}
+.track-card.selected::after{content:"✓";position:absolute;top:16px;right:16px;width:28px;height:28px;border-radius:50%;background:var(--gr);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;z-index:2}
+
+.login-section{width:100%;max-width:560px;margin:20px auto;animation:fadeUp .9s .8s both}
+.login-card{background:linear-gradient(160deg,rgba(16,35,65,.85),rgba(10,21,38,.95));border:1px solid var(--line);border-radius:24px;padding:36px;backdrop-filter:blur(20px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.login-card h2{font-size:24px;font-weight:800;margin-bottom:6px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.login-card .sub{font-size:13px;color:var(--mu);margin-bottom:24px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:11px;color:var(--mu);margin-bottom:6px;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.form-group input,.form-group select{width:100%;background:#0a1526;border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:12px 14px;font-size:13px;outline:none;transition:.2s;font-family:var(--sans)}
+.form-group input:focus,.form-group select:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.login-btn{width:100%;padding:14px;background:var(--grad);border:none;border-radius:12px;color:#fff;font-weight:800;font-size:14px;cursor:pointer;transition:.2s;margin-top:8px;position:relative;overflow:hidden}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(34,211,238,.3)}
+.login-btn:active{transform:scale(.98)}
+.guest-btn{width:100%;padding:12px;background:transparent;border:1px solid var(--line);border-radius:12px;color:var(--mu);font-weight:600;font-size:13px;cursor:pointer;transition:.2s;margin-top:10px}
+.guest-btn:hover{border-color:var(--cy);color:var(--tx)}
+.login-note{text-align:center;font-size:11px;color:var(--dim);margin-top:16px;line-height:1.6}
+.login-note b{color:var(--mu)}
+
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;width:100%;max-width:1100px;margin:20px auto;animation:fadeUp .9s .9s both}
+.feat{background:rgba(11,26,48,.5);border:1px solid var(--line);border-radius:14px;padding:20px;backdrop-filter:blur(10px);transition:.3s}
+.feat:hover{transform:translateY(-4px);border-color:var(--cy);background:rgba(11,26,48,.7)}
+.feat .ic{width:40px;height:40px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.feat h4{font-size:14px;font-weight:700;margin-bottom:6px}
+.feat p{font-size:12px;color:var(--mu);line-height:1.5}
+
+.intro-foot{text-align:center;padding:30px 20px;color:var(--dim);font-size:11px;line-height:1.8;animation:fadeUp .9s 1s both}
+.intro-foot b{color:var(--mu)}
+kbd{background:#0d1c33;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-family:var(--mono);font-size:10px;color:var(--cy)}
+
+/* ============ MAIN APP ============ */
+header{position:fixed;top:0;left:0;right:0;height:var(--hh);z-index:60;display:flex;align-items:center;gap:12px;padding:0 16px;background:rgba(6,12,26,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--grad);opacity:.7}
+.logo{display:flex;align-items:center;gap:10px;min-width:0}
+.logo svg{width:34px;height:34px;flex:none;animation:spinlogo 14s linear infinite}
+.logo .lt{line-height:1.05;white-space:nowrap}
+.logo .lt b{font-size:15.5px;letter-spacing:.4px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo .lt span{display:block;font-size:10px;color:var(--mu);letter-spacing:.6px}
+.tabs{display:flex;gap:6px;margin-left:4px}
+.tab{border:1px solid var(--line);background:var(--sur);color:var(--mu);padding:7px 13px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.3px;transition:.2s;display:flex;gap:7px;align-items:center}
+.tab .n{background:#22d3ee22;color:var(--cy);border-radius:999px;padding:1px 7px;font-size:10.5px;font-family:var(--mono)}
+.tab:hover{border-color:#2dd4bf88;color:var(--tx)}
+.tab.on{background:linear-gradient(100deg,#0e7490,#4338ca);color:#fff;border-color:#67e8f9aa;box-shadow:0 0 18px #22d3ee44}
+.tab.on .n{background:#ffffff2b;color:#fff}
+.hsp{flex:1}
+.hbtn{border:1px solid var(--line);background:var(--sur);color:var(--tx);padding:7px 11px;border-radius:10px;cursor:pointer;font-size:12px;font-weight:600;transition:.18s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.hbtn:hover{transform:translateY(-1px);border-color:#60a5fa99;box-shadow:0 4px 16px #60a5fa33}
+.hbtn:active{transform:scale(.96)}
+.hbtn.warn:hover{border-color:#f8717199;box-shadow:0 4px 16px #f8717133}
+.hbtn.acc{background:linear-gradient(100deg,#0891b2,#7c3aed);border-color:#67e8f966}
+.hbtn.ver{border-color:#34d39966;color:#a7f3d0;background:#34d39914}
+.userbadge{font-family:var(--mono);font-size:11px;color:var(--cy);background:#22d3ee14;border:1px solid #22d3ee33;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.led{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mu);font-family:var(--mono)}
+.led i{width:8px;height:8px;border-radius:50%;background:var(--gr);box-shadow:0 0 10px var(--gr);animation:pulse 1.6s infinite}
+.led.paused i{background:var(--am);box-shadow:0 0 10px var(--am);animation:none}
+#drawerBtn{display:none}
+main{position:relative;z-index:1;padding:calc(var(--hh) + 18px) 18px 30px;max-width:1760px;margin:0 auto}
+.view{display:none}
+.view.on{display:block;animation:vin .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateY(14px)}}
+
+#wb{display:grid;grid-template-columns:294px minmax(0,1fr) 336px;gap:14px;align-items:start}
+.card{background:linear-gradient(160deg,var(--sur),#0a1526);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.card .ch{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;background:#0d1c33}
+.card .ch h3{font-size:13px;letter-spacing:.5px;font-weight:700}
+.card .ch .sub{font-size:10.5px;color:var(--dim)}
+#side{position:sticky;top:calc(var(--hh) + 16px);max-height:calc(100vh - var(--hh) - 32px);display:flex;flex-direction:column}
+#side .ch{flex:none}
+.sidestats{padding:11px 14px;border-bottom:1px solid var(--line);font-size:11px;color:var(--mu);flex:none}
+.sidestats .row{display:flex;justify-content:space-between;margin-bottom:5px}
+.sidestats b{color:var(--cy);font-family:var(--mono)}
+.pbar{height:6px;background:#0a1526;border-radius:6px;overflow:hidden;margin-top:6px}
+.pbar i{display:block;height:100%;background:var(--grad);border-radius:6px;transition:width .5s;width:0}
+.sidefilters{padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);flex:none}
+.fchip{border:1px solid var(--line);background:#0a1729;color:var(--mu);font-size:10.5px;padding:4px 9px;border-radius:999px;cursor:pointer;transition:.15s;font-weight:600}
+.fchip:hover{color:var(--tx);border-color:#60a5fa77}
+.fchip.on{background:linear-gradient(100deg,#155e75,#5b21b6);color:#fff;border-color:#67e8f988}
+.sidesearch{padding:10px 12px;border-bottom:1px solid var(--line);flex:none}
+.sidesearch input{width:100%;background:#0a1526;border:1px solid var(--line);border-radius:9px;color:var(--tx);padding:8px 11px;font-size:12.5px;outline:none;transition:.2s}
+.sidesearch input:focus{border-color:var(--cy);box-shadow:0 0 0 3px #22d3ee22}
+#topicList{overflow-y:auto;flex:1;padding:6px}
+.trow{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:.15s;position:relative}
+.trow:hover{background:#12233f;border-color:#28466f}
+.trow.on{background:linear-gradient(100deg,#0c3550,#2a1a55);border-color:#22d3ee77;box-shadow:inset 0 0 20px #22d3ee14}
+.trow .id{font-family:var(--mono);font-size:10px;color:var(--dim);width:30px;flex:none;text-align:right}
+.trow.on .id{color:var(--cy)}
+.trow .dot{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:0 0 7px currentColor}
+.trow .tt{flex:1;font-size:12px;line-height:1.25;color:#c6d4e8}
+.trow.on .tt{color:#fff;font-weight:600}
+
+#center{display:flex;flex-direction:column;gap:14px;min-width:0}
+#topicHead{padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#topicHead .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}
+.tag{font-family:var(--mono);font-size:10.5px;padding:3px 9px;border-radius:6px;letter-spacing:.6px}
+.tag.id{background:#22d3ee1c;color:var(--cy);border:1px solid #22d3ee44}
+.tag.cat{border:1px solid}
+.tag.lvl{background:#a78bfa1c;color:var(--vi);border:1px solid #a78bfa44}
+.tag.anim{background:#34d3991c;color:var(--gr);border:1px solid #34d39944;display:flex;align-items:center;gap:5px}
+.tag.anim i{width:6px;height:6px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px var(--gr);animation:pulse 1.4s infinite}
+.tag.verif{background:#fbbf2418;color:var(--am);border:1px solid #fbbf2444}
+#thTitle{font-size:20px;font-weight:800;letter-spacing:.2px;flex:1;min-width:200px;line-height:1.2}
+#thActions{display:flex;gap:7px;flex-wrap:wrap;width:100%}
+.abtn{border:1px solid var(--line);background:#0d1c33;color:var(--tx);padding:7px 12px;border-radius:9px;cursor:pointer;font-size:12px;font-weight:600;transition:.16s}
+.abtn:hover{border-color:#60a5fa99;transform:translateY(-1px)}
+.abtn:active{transform:scale(.95)}
+.abtn.nav{color:var(--cy)}
+.abtn.gal{background:linear-gradient(100deg,#155e75,#6d28d9);border-color:#67e8f966}
+
+#stageWrap{position:relative;padding:10px}
+#stage{position:relative;width:100%;aspect-ratio:1000/560;border-radius:10px;overflow:hidden;background:#060e1e;box-shadow:0 0 0 1px var(--line),0 0 44px rgba(34,211,238,.14),inset 0 0 60px #02060f}
+#simCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage .corner{position:absolute;width:22px;height:22px;border:2px solid var(--acc,#22d3ee);opacity:.85;pointer-events:none}
+#stage .c1{top:8px;left:8px;border-right:0;border-bottom:0}
+#stage .c2{top:8px;right:8px;border-left:0;border-bottom:0}
+#stage .c3{bottom:8px;left:8px;border-right:0;border-top:0}
+#stage .c4{bottom:8px;right:8px;border-left:0;border-top:0}
+#stage .scan{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 0%,rgba(120,220,255,.045) 50%,transparent 100%);background-size:100% 240px;animation:scan 7s linear infinite}
+#hud{position:absolute;top:12px;right:38px;font-family:var(--mono);font-size:10.5px;color:#9fd8ff;background:#050b18cc;border:1px solid #1d3456;border-radius:7px;padding:4px 9px;pointer-events:none;letter-spacing:.5px}
+#diagramLegend{position:absolute;bottom:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.dleg{font-family:var(--mono);font-size:10px;color:#dbeafe;background:#050b18d9;border:1px solid #2b4a7a;border-radius:6px;padding:3px 8px}
+
+#stageTitle{padding:2px 6px 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#stageTitle h2{font-size:14.5px;font-weight:700}
+#stageTitle span{font-size:11px;color:var(--dim)}
+#tele{display:flex;gap:8px;flex-wrap:wrap;padding:0 10px 10px}
+.tchip{flex:1;min-width:150px;background:#0a1729;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-family:var(--mono);font-size:11px;color:var(--mu);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tchip b{color:var(--acc,#22d3ee);font-size:12.5px;text-shadow:0 0 12px rgba(34,211,238,.4);white-space:nowrap}
+
+#deck{padding:13px 14px;display:flex;flex-direction:column;gap:12px}
+.deckrow{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.sl{flex:1;min-width:190px}
+.sl .lab{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-bottom:6px;font-weight:600;letter-spacing:.3px}
+.sl .lab output{font-family:var(--mono);color:var(--cy);background:#22d3ee14;padding:1px 8px;border-radius:6px;border:1px solid #22d3ee33}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#164e63,#312e81,#4a1d5e)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;margin-top:-5.5px;background:radial-gradient(circle at 35% 30%,#fff,#22d3ee 55%,#0e7490);box-shadow:0 0 12px #22d3ee99;border:1px solid #67e8f9}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#164e63,#312e81,#4a1d5e)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#22d3ee 55%,#0e7490);box-shadow:0 0 12px #22d3ee99;border:1px solid #67e8f9}
+.dbtn{border:1px solid var(--line);background:#0d1c33;color:var(--tx);padding:7px 13px;border-radius:9px;cursor:pointer;font-size:12px;font-weight:700;transition:.16s}
+.dbtn:hover{transform:translateY(-1px);border-color:#60a5fa99;box-shadow:0 4px 14px #60a5fa2c}
+.dbtn:active{transform:scale(.95)}
+.dbtn.on{background:linear-gradient(100deg,#0e7490,#4338ca);border-color:#67e8f9aa;color:#fff}
+.dbtn.reset{color:var(--or)}
+
+#right{display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(var(--hh) + 16px);max-height:calc(100vh - var(--hh) - 32px)}
+#quizCard{display:flex;flex-direction:column;min-height:0;flex:1.25}
+#tipsCard{display:flex;flex-direction:column;min-height:0;flex:1}
+.scorechip{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--am);background:#fbbf2414;border:1px solid #fbbf2444;padding:3px 9px;border-radius:7px;white-space:nowrap}
+.iconbtn{border:1px solid var(--line);background:#0a1729;color:var(--mu);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:11px;transition:.15s;white-space:nowrap}
+.iconbtn:hover{color:var(--tx);border-color:#60a5fa88}
+#quizBody{padding:12px 14px;overflow-y:auto;min-height:0}
+.qq{font-size:13px;line-height:1.5;font-weight:600;margin-bottom:11px;color:#dbe6f5}
+.qq .qn{color:var(--cy);font-family:var(--mono);font-size:11px;display:block;margin-bottom:4px;letter-spacing:.5px}
+.qopt{display:block;width:100%;text-align:left;background:#0a1729;border:1px solid var(--line);color:#c6d4e8;border-radius:10px;padding:9px 12px;margin-bottom:7px;cursor:pointer;font-size:12px;line-height:1.4;transition:.15s;font-family:var(--sans)}
+.qopt:hover:not(:disabled){border-color:#60a5fa99;background:#102341;transform:translateX(3px)}
+.qopt:disabled{cursor:default;opacity:.85}
+.qopt.ok{border-color:#34d399;background:#34d39918;color:#a7f3d0;box-shadow:0 0 14px #34d39922;opacity:1}
+.qopt.bad{border-color:#f87171;background:#f8717118;color:#fecaca;animation:shake .3s;opacity:1}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.qexp{font-size:11.5px;color:var(--mu);background:#0a1729;border-left:3px solid var(--cy);padding:8px 11px;border-radius:0 8px 8px 0;margin:8px 0;line-height:1.5}
+.formula{font-family:var(--mono);font-size:14px;text-align:center;padding:11px;border-radius:10px;background:#0a1729;border:1px solid transparent;background-image:linear-gradient(#0a1729,#0a1729),var(--grad);background-origin:border-box;background-clip:padding-box,border-box;color:#a5f3fc;margin-bottom:11px;text-shadow:0 0 14px #22d3ee66;overflow-x:auto;white-space:nowrap}
+.tip{display:flex;gap:9px;font-size:11.8px;line-height:1.55;color:#b9c8de;margin-bottom:9px}
+.tip .ic{flex:none;width:18px;height:18px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:1px}
+
+#galHead{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}
+#galHead h2{font-size:22px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#galHead .sub{font-size:12px;color:var(--mu);width:100%}
+.livebadge{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;color:var(--gr);border:1px solid #34d39955;background:#34d39912;padding:4px 11px;border-radius:999px}
+.livebadge i{width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 9px var(--gr);animation:pulse 1.3s infinite}
+#galGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:13px}
+.gcard{background:linear-gradient(160deg,var(--sur),#0a1526);border:1px solid var(--line);border-radius:13px;overflow:hidden;cursor:pointer;transition:.2s;position:relative}
+.gcard:hover{transform:translateY(-4px);border-color:var(--gc,#22d3ee);box-shadow:0 10px 30px #02060f,0 0 24px rgba(34,211,238,.2)}
+.gcard .cv{position:relative;aspect-ratio:1000/560;background:#060e1e}
+.gcard canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gcard .num{position:absolute;top:7px;left:8px;font-family:var(--mono);font-size:10px;color:#9fd8ff;background:#050b18d9;padding:2px 7px;border-radius:6px;border:1px solid #1d3456}
+.gcard .inf{padding:9px 11px;display:flex;align-items:center;gap:8px}
+.gcard .inf .tt{flex:1;font-size:12px;font-weight:600;line-height:1.3;color:#d5e0f0}
+
+#engWrap{display:grid;grid-template-columns:280px minmax(0,1fr) 310px;gap:14px;align-items:start}
+.eng-item{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:10px;cursor:pointer;border:1px solid transparent;font-size:12.5px;color:#c6d4e8;transition:.15s}
+.eng-item:hover{background:#12233f;border-color:#28466f}
+.eng-item.on{background:linear-gradient(100deg,#0c3550,#2a1a55);border-color:#22d3ee77;color:#fff;font-weight:700}
+#engStage{position:relative;width:100%;aspect-ratio:1000/520;border-radius:10px;overflow:hidden;background:#060e1e;border:1px solid var(--line)}
+#engCanvas{width:100%;height:100%;display:block}
+.eng-controls{padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;border-top:1px solid var(--line)}
+.eng-readout{padding:14px;display:flex;flex-direction:column;gap:8px;font-family:var(--mono);font-size:12px}
+.eng-metric{background:#0a1729;border:1px solid var(--line);border-radius:9px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center}
+.eng-metric span{color:var(--mu);font-size:11px}
+.eng-metric b{color:var(--cy)}
+
+/* Verification Modal */
+#verifModal{position:fixed;inset:0;z-index:150;background:var(--scrim);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px}
+#verifModal.open{display:flex}
+.verif-box{width:100%;max-width:680px;max-height:85vh;overflow-y:auto;background:linear-gradient(160deg,#0d1c33,#071122);border:1px solid #2b4a7a;border-radius:18px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+.verif-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.verif-head h3{font-size:16px;color:var(--cy)}
+.verif-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;background:#0a1729;border:1px solid var(--line);margin-bottom:7px;font-family:var(--mono);font-size:11.5px}
+.verif-pass{color:var(--gr);font-weight:700}
+.verif-fail{color:var(--rd);font-weight:700}
+
+#toasts{position:fixed;right:16px;bottom:16px;z-index:90;display:flex;flex-direction:column;gap:9px;max-width:340px}
+.toast{background:linear-gradient(160deg,#102341,#0b1a30);border:1px solid #2b4a7a;border-left:3px solid var(--cy);border-radius:11px;padding:11px 13px;font-size:12.5px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 34px #02060f;animation:tin .35s cubic-bezier(.2,.9,.3,1.2)}
+.toast.ok{border-left-color:var(--gr)}
+@keyframes tin{from{opacity:0;transform:translateX(40px)}}
+.toast .tx{flex:1;line-height:1.4}
+
+@media(max-width:1360px){
+#wb{grid-template-columns:264px minmax(0,1fr)}
+#right{grid-column:1/-1;position:static;max-height:none;flex-direction:row}
+#right .card{flex:1;max-height:480px}
+#engWrap{grid-template-columns:250px minmax(0,1fr)}
+}
+@media(max-width:980px){
+#right{flex-direction:column}#right .card{max-height:440px}
+#wb,#engWrap{grid-template-columns:minmax(0,1fr)}
+#side{position:fixed;left:0;top:var(--hh);bottom:0;width:300px;max-height:none;z-index:56;border-radius:0;transform:translateX(-105%);transition:.28s cubic-bezier(.2,.8,.2,1)}
+#side.open{transform:none;box-shadow:20px 0 60px #02060f}
+#drawerBtn{display:flex}
+.logo .lt span{display:none}
+header{gap:8px;padding:0 10px}
+.hbtn .bl{display:none}
+}
+@media(max-width:640px){
+.tabs .tab{padding:7px 10px;font-size:11px}
+#thTitle{font-size:17px}
+.tchip{min-width:120px}
+#galGrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+main{padding-left:10px;padding-right:10px}
+.hero h1{font-size:36px}
+.tracks{grid-template-columns:1fr}
+.form-row{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){#introBg .aur,.hero-logo .orbit,#stage .scan,.hero-canvas-wrap .scan{animation:none}.hero,.hero-badge,.hero-logo,.hero-stats,.hero-canvas-wrap,.tracks,.login-section,.features,.intro-foot{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ INTRO / LOGIN OVERLAY ============ -->
+<div id="introOverlay">
+  <div id="introBg">
+    <canvas id="introBgCanvas"></canvas>
+    <div class="aur a1"></div>
+    <div class="aur a2"></div>
+    <div class="aur a3"></div>
+  </div>
+  <div id="introContent">
+
+    <section class="hero">
+      <div class="hero-badge"><i></i>100% OFFLINE · v3.3 · 240 VERIFIED PHYSICS &amp; DIAGRAM SIMS</div>
+      <div class="hero-logo">
+        <svg viewBox="0 0 120 120">
+          <defs>
+            <radialGradient id="coreGrad"><stop offset="0%" stop-color="#fff"/><stop offset="40%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#0e7490"/></radialGradient>
+          </defs>
+          <circle cx="60" cy="60" r="10" fill="url(#coreGrad)"/>
+          <g class="orbit">
+            <ellipse cx="60" cy="60" rx="50" ry="20" fill="none" stroke="#f472b6" stroke-width="2" opacity=".8"/>
+            <circle cx="110" cy="60" r="4" fill="#f472b6"/>
+          </g>
+          <g class="orbit o2">
+            <ellipse cx="60" cy="60" rx="50" ry="20" fill="none" stroke="#fbbf24" stroke-width="2" opacity=".8" transform="rotate(60 60 60)"/>
+            <circle cx="85" cy="103" r="4" fill="#fbbf24"/>
+          </g>
+          <g class="orbit o3">
+            <ellipse cx="60" cy="60" rx="50" ry="20" fill="none" stroke="#60a5fa" stroke-width="2" opacity=".8" transform="rotate(120 60 60)"/>
+            <circle cx="35" cy="103" r="4" fill="#60a5fa"/>
+          </g>
+        </svg>
+      </div>
+      <h1><span class="grad">Physics Perspective</span> Pro<span class="version">v3.3</span></h1>
+      <p class="hero-sub">The ultimate offline physics &amp; diagram learning studio. Upgraded with smooth motion trails, live vector &amp; force overlays, time-stepped lab controls, and multi-branch simulations.</p>
+
+      <div class="hero-stats">
+        <div class="hstat"><b>240</b><span>Unique Sims</span></div>
+        <div class="hstat"><b>12</b><span>Branch Diagrams</span></div>
+        <div class="hstat"><b>960</b><span>Quiz Questions</span></div>
+        <div class="hstat"><b>100%</b><span>Offline</span></div>
+      </div>
+
+      <div class="hero-canvas-wrap">
+        <canvas id="heroCanvas"></canvas>
+        <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+        <div class="scan"></div>
+        <div class="hero-canvas-label"><i></i>LIVE · Verified Multi-Branch Diagram Preview</div>
+      </div>
+    </section>
+
+    <section class="tracks" id="trackCards">
+      <div class="track-card" data-track="puc" style="--tc:linear-gradient(100deg,#0891b2,#06b6d4);--tcy:#22d3ee;--tcg:rgba(34,211,238,.25)">
+        <div class="num"><i>📚</i>TRACK 01 · PUC</div>
+        <h3>Class 11 &amp; 12 Mastery</h3>
+        <p>Clear derivations, SI formulas, board-focused chapters (#201–#240), and step-by-step concept quizzes for PUC board excellence.</p>
+        <div class="cta">Focus PUC →</div>
+      </div>
+      <div class="track-card" data-track="jee" style="--tc:linear-gradient(100deg,#7c3aed,#a78bfa);--tcy:#a78bfa;--tcg:rgba(167,139,250,.25)">
+        <div class="num"><i>🎯</i>TRACK 02 · JEE</div>
+        <h3>JEE Analytical Prep</h3>
+        <p>Multi-variable parameter tuning, vector &amp; phase intuition, limiting-case checks, and rapid numerical drills across all 240 topics.</p>
+        <div class="cta">Focus JEE →</div>
+      </div>
+      <div class="track-card" data-track="eng" style="--tc:linear-gradient(100deg,#db2777,#f472b6);--tcy:#f472b6;--tcg:rgba(244,114,182,.25)">
+        <div class="num"><i>⚙️</i>TRACK 03 · ENGINEERING</div>
+        <h3>Applied Engineering Lab</h3>
+        <p>Hands-on Civil structures, Mechanical mechanisms, and Circuit schematics with live waveforms, audits, and dedicated quizzes.</p>
+        <div class="cta">Open Lab →</div>
+      </div>
+    </section>
+
+    <section class="login-section">
+      <form class="login-card" id="loginForm" onsubmit="return false;">
+        <h2>Welcome, Learner</h2>
+        <p class="sub">Sign in to save progress locally, or continue as guest.</p>
+        <div class="form-group">
+          <label for="userName">Student / Learner Name</label>
+          <input type="text" id="userName" placeholder="e.g. Arjun Sharma" autocomplete="name">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="userRoll">Roll / Student ID</label>
+            <input type="text" id="userRoll" placeholder="e.g. 22PHY045">
+          </div>
+          <div class="form-group">
+            <label for="userPin">Session PIN (Optional)</label>
+            <input type="password" id="userPin" placeholder="4-digit PIN" maxlength="8" inputmode="numeric">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="userTrack">Preferred Learning Track</label>
+          <select id="userTrack">
+            <option value="all">All 240 Simulations (Full Studio)</option>
+            <option value="puc">PUC Class 11 &amp; 12 Focus</option>
+            <option value="jee">JEE Analytical &amp; Numericals</option>
+            <option value="eng">Applied Engineering Lab</option>
+          </select>
+        </div>
+        <button type="submit" class="login-btn" id="enterStudioBtn">Launch Physics Studio →</button>
+        <button type="button" class="guest-btn" id="guestEnterBtn">Continue as Guest Learner</button>
+        <div class="login-note">
+          Stored locally in <b>localStorage</b> · Zero external network calls · Shortcuts: <kbd>←</kbd> <kbd>→</kbd> topics, <kbd>Space</kbd> pause/play
+        </div>
+      </form>
+    </section>
+
+    <section class="features">
+      <div class="feat">
+        <div class="ic">🔬</div>
+        <h4>12 Tailored Diagram Engines</h4>
+        <p>Mechanics vectors, wave fronts, P-V loops, field lines, Lorentz orbits, phasors, ray optics, energy levels, and fluid streamlines.</p>
+      </div>
+      <div class="feat">
+        <div class="ic">📐</div>
+        <h4>Diagram Overlay &amp; Trail Toggles</h4>
+        <p>Toggle vector arrows, motion trails, grids, and diagram callout labels to inspect underlying geometry and forces cleanly.</p>
+      </div>
+      <div class="feat">
+        <div class="ic">✅</div>
+        <h4>Built-In UI &amp; Canvas Audit</h4>
+        <p>Automatically verifies all 12 branch renderers, active pixels, telemetry outputs, and layout bounds right in the browser.</p>
+      </div>
+      <div class="feat">
+        <div class="ic">🛠️</div>
+        <h4>Engineering Workbench</h4>
+        <p>Test trusses, gear trains, RLC circuits, and thermodynamic cycles with live diagnostics, motion trails, and engineering notes.</p>
+      </div>
+    </section>
+
+    <footer class="intro-foot">
+      <b>Physics Perspective Pro v3.3</b> — Self-Contained Offline Physics &amp; Engineering Studio.<br>
+      All progress, quiz scores, and session settings remain safely inside your browser.
+    </footer>
+
+  </div>
+</div>
+
+<!-- ============ MAIN STUDIO HEADER ============ -->
+<header id="mainHeader">
+  <button class="hbtn" id="drawerBtn" title="Toggle Topics Drawer">☰ <span class="bl">Topics</span></button>
+  <div class="logo" title="Physics Perspective Pro v3.3">
+    <svg viewBox="0 0 36 36">
+      <circle cx="18" cy="18" r="4" fill="#22d3ee"/>
+      <ellipse cx="18" cy="18" rx="15" ry="6.5" fill="none" stroke="#f472b6" stroke-width="1.8"/>
+      <ellipse cx="18" cy="18" rx="15" ry="6.5" fill="none" stroke="#fbbf24" stroke-width="1.8" transform="rotate(60 18 18)"/>
+      <ellipse cx="18" cy="18" rx="15" ry="6.5" fill="none" stroke="#60a5fa" stroke-width="1.8" transform="rotate(120 18 18)"/>
+    </svg>
+    <div class="lt">
+      <b>PHYSICS PERSPECTIVE</b>
+      <span>PRO v3.3 · VERIFIED STUDIO</span>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Primary Views">
+    <button class="tab on" data-view="wb">Workbench <span class="n" id="tabCount">240</span></button>
+    <button class="tab" data-view="gal">Gallery <span class="n">LIVE</span></button>
+    <button class="tab" data-view="eng">Engineering <span class="n">LAB</span></button>
+  </nav>
+  <div class="hsp"></div>
+  <span class="userbadge" id="userBadge">Guest</span>
+  <div class="led" id="simLed"><i></i><span id="ledText">RUN</span></div>
+  <button class="hbtn ver" id="openVerifBtn" title="Verify Animations & UI">✓ <span class="bl">Verify UI</span></button>
+  <button class="hbtn" id="pauseBtn" title="Pause / Resume (Space)">⏸ <span class="bl">Pause</span></button>
+  <button class="hbtn acc" id="introBtn" title="Open Intro &amp; Profile">👤 <span class="bl">Intro</span></button>
+  <button class="hbtn warn" id="resetProgressBtn" title="Reset Local Progress">↺ <span class="bl">Reset</span></button>
+</header>
+
+<!-- ============ MAIN CONTENT ============ -->
+<main id="mainApp">
+
+  <!-- WORKBENCH VIEW -->
+  <section class="view on" id="view-wb">
+    <div id="wb">
+      <aside class="card" id="side">
+        <div class="ch">
+          <h3>TOPICS INDEX</h3>
+          <span class="sub" id="sideSub">240 Sims</span>
+        </div>
+        <div class="sidestats">
+          <div class="row"><span>Quiz Accuracy</span><b id="accStat">0%</b></div>
+          <div class="row"><span>Topics Explored</span><b id="expStat">0 / 240</b></div>
+          <div class="pbar"><i id="expBar"></i></div>
+        </div>
+        <div class="sidefilters" id="catFilters"></div>
+        <div class="sidesearch">
+          <input type="search" id="topicSearch" placeholder="Search #id, title, branch...">
+        </div>
+        <div id="topicList" role="listbox" aria-label="Physics Topics"></div>
+      </aside>
+
+      <div id="center">
+        <div class="card" id="topicHead">
+          <div class="meta">
+            <span class="tag id" id="thId">#001</span>
+            <span class="tag cat" id="thCat">MECHANICS</span>
+            <span class="tag lvl" id="thLvl">CORE</span>
+            <span class="tag anim"><i></i>REAL-TIME 2D</span>
+            <span class="tag verif" id="thDiagBadge">DIAGRAM · VECTORS &amp; FIELD</span>
+          </div>
+          <h1 id="thTitle">Loading Simulation...</h1>
+          <div id="thActions">
+            <button class="abtn nav" id="prevTopicBtn">← Previous</button>
+            <button class="abtn nav" id="nextTopicBtn">Next →</button>
+            <button class="abtn" id="randTopicBtn">🎲 Random Sim</button>
+            <button class="abtn gal" id="openGalBtn">🖼 View All in Gallery</button>
+          </div>
+        </div>
+
+        <div class="card" id="stageWrap">
+          <div id="stageTitle">
+            <h2 id="stName">Interactive Physics Stage</h2>
+            <span id="stDesc">Adjust parameters below to observe physical behavior in real time</span>
+          </div>
+          <div id="stage">
+            <canvas id="simCanvas" width="1000" height="560"></canvas>
+            <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+            <div class="scan"></div>
+            <div id="hud">SIM #001 | T+0.0s | LIVE</div>
+            <div id="diagramLegend"></div>
+          </div>
+          <div id="tele"></div>
+        </div>
+
+        <div class="card" id="deck">
+          <div class="deckrow" id="slidersRow"></div>
+          <div class="deckrow">
+            <div class="sl" style="max-width:240px">
+              <div class="lab"><span>Sim Speed</span><output id="outSpeed">1.00×</output></div>
+              <input type="range" id="speedSlider" min="0.25" max="3.0" step="0.25" value="1.0">
+            </div>
+            <button class="dbtn" id="togglePlayBtn">⏯ Play / Pause</button>
+            <button class="dbtn" id="stepFrameBtn">⏭ Step +0.05s</button>
+            <button class="dbtn on" id="toggleVectorsBtn">↗ Vectors: ON</button>
+            <button class="dbtn on" id="toggleTrailsBtn">〰 Trails: ON</button>
+            <button class="dbtn on" id="toggleLabelsBtn">🏷 Labels: ON</button>
+            <button class="dbtn on" id="toggleGridBtn">⊞ Grid: ON</button>
+            <button class="dbtn reset" id="resetParamsBtn">↺ Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="right">
+        <div class="card" id="quizCard">
+          <div class="ch">
+            <h3>CONCEPT DRILL</h3>
+            <span class="scorechip" id="quizScoreChip">Score: 0/0</span>
+            <button class="iconbtn" id="nextQBtn" title="Next Question">Next Q</button>
+          </div>
+          <div id="quizBody"></div>
+        </div>
+
+        <div class="card" id="tipsCard">
+          <div class="ch">
+            <h3>FORMULA &amp; INSIGHTS</h3>
+            <button class="iconbtn" id="copyFormulaBtn" title="Copy Formula">Copy</button>
+          </div>
+          <div style="padding:12px 14px;overflow-y:auto" id="tipsBody">
+            <div class="formula" id="formulaBox">F = ma, KE = ½mv²</div>
+            <div id="insightsList"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- GALLERY VIEW -->
+  <section class="view" id="view-gal">
+    <div id="galHead">
+      <h2>Live Simulation Gallery</h2>
+      <div class="livebadge"><i></i>240 LIVE CANVASES</div>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <input type="search" id="galSearch" placeholder="Filter gallery..." style="background:#0a1526;border:1px solid var(--line);border-radius:9px;color:var(--tx);padding:7px 12px;font-size:12px;outline:none">
+        <button class="abtn" id="galToWbBtn">← Back to Workbench</button>
+      </div>
+      <p class="sub">Click any live physics card to load it immediately into the interactive Workbench stage.</p>
+    </div>
+    <div id="galGrid"></div>
+  </section>
+
+  <!-- ENGINEERING LAB VIEW -->
+  <section class="view" id="view-eng">
+    <div id="engWrap">
+      <aside class="card">
+        <div class="ch"><h3>ENGINEERING LABS</h3><span class="sub">4 Systems</span></div>
+        <div style="padding:8px" id="engList">
+          <div class="eng-item on" data-lab="truss">🌉 Warren Bridge Truss &amp; Deflection</div>
+          <div class="eng-item" data-lab="gear">⚙️ Compound Gear Train &amp; Torque</div>
+          <div class="eng-item" data-lab="rlc">🔌 Series RLC Resonance &amp; Phasor</div>
+          <div class="eng-item" data-lab="otto">🔥 Otto Cycle P-V Engine Audit</div>
+        </div>
+      </aside>
+
+      <div class="card">
+        <div class="ch">
+          <h3 id="engTitle">Warren Bridge Truss &amp; Deflection</h3>
+          <span class="sub" id="engSub">Structural load diagram, force vectors &amp; live audit</span>
+        </div>
+        <div style="padding:10px">
+          <div id="engStage"><canvas id="engCanvas" width="1000" height="520"></canvas></div>
+        </div>
+        <div class="eng-controls" id="engControls"></div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><h3>SYSTEM TELEMETRY</h3></div>
+        <div class="eng-readout" id="engReadout"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- VERIFICATION MODAL -->
+<div id="verifModal" role="dialog" aria-modal="true" aria-labelledby="verifTitle">
+  <div class="verif-box">
+    <div class="verif-head">
+      <h3 id="verifTitle">✓ Animation &amp; Diagram UI Verification Report</h3>
+      <div style="display:flex;gap:8px">
+        <button class="iconbtn" id="rerunVerifBtn">Re-Run Audit</button>
+        <button class="iconbtn" id="closeVerifBtn">✕ Close</button>
+      </div>
+    </div>
+    <div id="verifSummary" style="margin-bottom:12px;font-size:12.5px;color:var(--mu)"></div>
+    <div id="verifRows"></div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============ STORAGE & STATE ============ */
+const STORE_KEY = "phys_persp_v33_state";
+const LEGACY_KEYS = ["phys_persp_v32_state"];
+const defaultState = {
+  user: { name: "Guest Learner", roll: "", track: "all", loggedIn: false },
+  currentId: 1,
+  explored: [1],
+  quizCorrect: 0,
+  quizTotal: 0,
+  qIndexByTopic: {}
+};
+
+function loadState(){
+  try{
+    let raw = localStorage.getItem(STORE_KEY);
+    if(!raw){
+      for(let i = 0; i < LEGACY_KEYS.length; i++){
+        const prev = localStorage.getItem(LEGACY_KEYS[i]);
+        if(prev){ raw = prev; break; }
+      }
+    }
+    if(!raw) return structuredClone(defaultState);
+    const parsed = JSON.parse(raw);
+    return Object.assign(structuredClone(defaultState), parsed, {
+      user: Object.assign(structuredClone(defaultState.user), parsed.user || {})
+    });
+  }catch(_){
+    return structuredClone(defaultState);
+  }
+}
+
+function saveState(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(_){}
+}
+
+let state = loadState();
+let paused = false;
+let simTime = 0;
+let speedScale = 1.0;
+let activeView = "wb";
+let activeFilter = "ALL";
+let searchQuery = "";
+let galleryQuery = "";
+let activeEngLab = "truss";
+
+// UI Diagram Overlay & Motion Trail Switches
+let showVectors = true;
+let showTrails = true;
+let showLabels = true;
+let showGrid = true;
+
+// Reduced Motion & Visibility State
+const prefersReducedMotion = typeof window !== "undefined" &&
+  window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let pageVisible = typeof document !== "undefined" ? !document.hidden : true;
+
+// Ring-buffer Trail History (zero per-frame allocations)
+const TRAIL_LEN = 36;
+const trailX = new Float32Array(TRAIL_LEN);
+const trailY = new Float32Array(TRAIL_LEN);
+let trailHead = 0;
+let trailCount = 0;
+
+function resetTrails(){
+  trailHead = 0;
+  trailCount = 0;
+}
+
+function pushTrail(x, y){
+  trailX[trailHead] = x;
+  trailY[trailHead] = y;
+  trailHead = (trailHead + 1) % TRAIL_LEN;
+  if(trailCount < TRAIL_LEN) trailCount++;
+}
+
+function drawMotionTrail(ctx, color, maxRadius){
+  if(!showTrails || trailCount < 2) return;
+  ctx.save();
+  ctx.shadowBlur = 0;
+  for(let i = 0; i < trailCount; i++){
+    const idx = (trailHead - trailCount + i + TRAIL_LEN) % TRAIL_LEN;
+    const ratio = (i + 1) / trailCount;
+    const alpha = ratio * (prefersReducedMotion ? 0.25 : 0.45);
+    const r = Math.max(1.5, ratio * (maxRadius || 6.5));
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(trailX[idx], trailY[idx], r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+const BRANCHES = [
+  { key: "MECH", name: "Mechanics", color: "#22d3ee", formula: "F = ma,  KE = ½mv²", focus: "Trajectory arcs, velocity/force vectors, and equilibrium diagrams.", legend: ["Trajectory", "v-Vector", "Datum"] },
+  { key: "WAVE", name: "Waves & Sound", color: "#60a5fa", formula: "v = fλ,  y = A sin(kx − ωt)", focus: "Wavefronts, crest/node markers, and phase propagation.", legend: ["Wavefront", "λ Wavelength", "Oscillator"] },
+  { key: "THERM", name: "Thermodynamics", color: "#fb923c", formula: "ΔU = Q − W,  η = 1 − T_c/T_h", focus: "P-V cycle loops, isothermal/adiabatic legs, and state point.", legend: ["P-V Loop", "State (P,V)", "Work Area"] },
+  { key: "ELEC", name: "Electrostatics", color: "#a78bfa", formula: "F = kq₁q₂/r²,  V = kQ/r", focus: "Dipole/charge sources, radial field arrows, and equipotential rings.", legend: ["+Q / −Q", "E-Field", "Equipotential"] },
+  { key: "MAG", name: "Magnetism & EMI", color: "#f472b6", formula: "F = q(v × B),  ε = −dΦ_B/dt", focus: "Cyclotron/helical paths, B-field markers, and Lorentz vectors.", legend: ["Helix Path", "B-Field", "Lorentz F"] },
+  { key: "AC", name: "AC & Circuits", color: "#2dd4bf", formula: "Z = √(R² + (X_L − X_C)²)", focus: "Phasor rotation vectors, voltage/current waveforms, and phase angle φ.", legend: ["V(t) Wave", "I(t) Wave", "Phasor φ"] },
+  { key: "OPT", name: "Optics", color: "#fbbf24", formula: "1/f = 1/v − 1/u,  Δy = λD/d", focus: "Principal axis, lens/mirror plane, incident/refracted rays, and focal points.", legend: ["Principal Axis", "Incident Ray", "Image Ray"] },
+  { key: "MOD", name: "Modern Physics", color: "#34d399", formula: "E = hf = φ + K_max", focus: "Quantized energy rungs, photon transitions, and de Broglie wavepackets.", legend: ["Energy Levels", "hf Transition", "Wavepacket"] },
+  { key: "REL", name: "Relativity & Astro", color: "#f87171", formula: "γ = 1/√(1 − v²/c²),  E = mc²", focus: "Precessing orbits, light-cone/time-dilation gauges, and gravity wells.", legend: ["Orbit Path", "Central Mass", "Relativistic v"] },
+  { key: "FLUID", name: "Fluid Mechanics", color: "#38bdf8", formula: "P + ½ρv² + ρgh = const", focus: "Converging/diverging channel walls, streamlines, and velocity profile.", legend: ["Channel Wall", "Streamlines", "Flow Speed"] },
+  { key: "SOL", name: "Solid State & Semi", color: "#a3e635", formula: "I = I_s(e^{qV/nkT} − 1)", focus: "Crystal lattice nodes, band/barrier schematic, and carrier drift.", legend: ["Lattice / Junction", "Carriers", "Band Gap"] },
+  { key: "PUC", name: "PUC Board Lab", color: "#facc15", formula: "τ = r × F,  Φ_E = E·A cosθ", focus: "Board-aligned geometric diagrams, angle θ markers, and vector projections.", legend: ["Reference Axis", "Angle θ", "Resultant"] }
+];
+
+const TOPIC_SEEDS = [
+  "Uniform Acceleration & Velocity-Time Graph","Projectile Motion on Horizontal Plane","Projectile on Inclined Plane","Relative Velocity in 2D","Circular Motion & Centripetal Force",
+  "Banked Road & Skidding Limit","Conical Pendulum Dynamics","Newton's Second Law & Pulley Atwood","Friction on Inclined Plane","Impulse & Momentum Conservation",
+  "Elastic Collision in 1D","Oblique 2D Collision","Center of Mass & System Dynamics","Moment of Inertia of Rigid Bodies","Parallel & Perpendicular Axes Theorem",
+  "Torque & Angular Acceleration","Rolling Motion Without Slipping","Angular Momentum Conservation","Simple Harmonic Motion (SHM)","Spring-Mass Oscillator",
+  "Simple Pendulum Small Oscillations","Damped & Forced Resonance","Transverse Wave on a String","Standing Waves & Harmonics","Longitudinal Sound Wave & Beats",
+  "Doppler Effect in Sound","Isothermal & Adiabatic Processes","Carnot Heat Engine Efficiency","Kinetic Theory & RMS Speed","Conduction Through Composite Slab",
+  "Blackbody Radiation & Wien's Law","Coulomb's Law & Force Vectors","Electric Field Lines & Dipoles","Electric Flux & Gauss's Law","Electric Potential & Equipotentials",
+  "Parallel Plate Capacitor & Dielectric","RC Charging & Discharging Transient","Drift Velocity & Ohm's Law","Wheatstone Bridge & Kirchhoff Rules","Biot-Savart Law & Circular Loop",
+  "Ampere's Circuital Law & Solenoid","Lorentz Force & Cyclotron Radius","Torque on Current Loop & Galvanometer","Faraday's Law & Lenz's Law","Self & Mutual Inductance",
+  "Alternating Current Series RLC","LC Oscillations & Resonance","Transformers & Power Transmission","Reflection at Plane & Spherical Mirrors","Refraction & Snell's Law / TIR",
+  "Thin Lens Ray Diagram & Magnification","Prism Deviation & Dispersion","Young's Double Slit Interference","Single Slit Diffraction Pattern","Polarization by Malus's Law",
+  "Photoelectric Effect & Stopping Potential","de Broglie Matter Wavelength","Bohr Hydrogen Atom Energy Levels","Radioactive Decay & Half-Life","Mass Defect & Nuclear Binding Energy",
+  "Logic Gates & PN Junction Diode","Time Dilation & Lorentz Factor","Length Contraction & Relativistic Mass","Kepler's Laws & Planetary Orbits","Escape Velocity & Geostationary Orbit",
+  "Pascal's Law & Hydraulic Lift","Buoyancy & Archimedes Principle","Equation of Continuity & Venturi","Bernoulli's Theorem & Torricelli","Poiseuille Flow & Stokes Viscosity",
+  "Surface Tension & Capillary Rise","Young's Modulus & Stress-Strain","Thermal Expansion & Bimetallic Strip","Stefan-Boltzmann Cooling Curve","Phase Diagram & Latent Heat",
+  "Compton Scattering Shift","Pair Production & Annihilation","Uncertainty Principle Wavepacket","Bragg's Law X-Ray Diffraction","Hall Effect in Conductors",
+  "Eddy Currents & Electromagnetic Braking","LC Tank Oscillator Feedback","Zener Diode Voltage Regulation","BJT Common Emitter Transfer Curve","Optical Fiber Acceptance Angle",
+  "Michelson Interferometer Fringes","Fabry-Perot Resonance Peaks","Gravitational Potential Well","Schwarzschild Radius & Tidal Force","Hubble Expansion & Redshift",
+  "Magnus Effect on Spinning Ball","Reynolds Number & Laminar Transition","Coupled Pendulums & Normal Modes","Torsional Pendulum Rigidity","Ballistic Pendulum Momentum",
+  "Rocket Propulsion Variable Mass","Apsidal Precession in Central Force","Foucault Pendulum Earth Rotation","Chladni Nodal Vibration Plates","Acoustic Organ Pipe Resonance",
+  "Sonometre Standing Wave Tension","Helmholtz Resonator Cavity","Otto & Diesel Thermodynamic Cycle","Refrigerator & Heat Pump COP","Clausius-Clapeyron Vapor Curve",
+  "Maxwell Speed Distribution","Van der Waals Real Gas Isotherms","Electric Field of Ring & Disc","Method of Images Charge Sphere","Spherical Capacitor & Energy Density",
+  "RC High-Pass & Low-Pass Filters","Potentiometer EMF Comparison","Meter Bridge Unknown Resistance","Earth's Magnetic Field Dip & Declination","Tangent Galvanometer Deflection",
+  "Moving Coil Ballistic Galvanometer","Skin Effect & Inductive Reactance","Choke Coil & Power Factor Correction","Compound Microscope Ray Optics","Astronomical Telescope Magnifying Power",
+  "Resolving Power of Optical Instruments","Brewster's Angle Reflected Light","Waveplate Retardation & Ellipticity","Davisson-Germer Electron Diffraction","Moseley's Law X-Ray Spectra",
+  "Liquid Drop Nuclear Model","Nuclear Fission Chain Reaction","Solar Fusion Proton-Proton Chain","Band Theory of Conductors & Insulators","Intrinsic vs Extrinsic Semiconductors",
+  "Photodiode & Solar Cell IV Curve","LED Electroluminescence Threshold","Operational Amplifier Inverting Gain","Wheatstone Strain Gauge Bridge","Piezoelectric Crystal Oscillations",
+  "Thermoelectric Seebeck & Peltier","Ultrasonic Pulse-Echo Depth","Sonar Doppler Target Tracking","Radar Range & Cross-Section","Laser Population Inversion & Pumping",
+  "Hologram Wavefront Reconstruction","Quantum Tunneling Barrier Transmission","Zeeman Splitting in Magnetic Field","Stern-Gerlach Spin Quantization","Superconductivity & Meissner Effect",
+  "Josephson Junction Phase Slip","Casimir Vacuum Boundary Force","Frame Dragging & Gravitomagnetic Field","Gravitational Lensing Einstein Ring","Pulsar Lighthouse Beam Sweep",
+  "Accretion Disk Keplerian Shear","Cosmic Microwave Background Spectrum","Surface Wave Dispersion Relation","Soliton Korteweg-de Vries Pulse","Shock Wave Mach Cone Angle",
+  "Cavitation Bubble Collapse","Marangoni Thermal Capillary Flow","Viscoelastic Maxwell Relaxation","Creep & Fatigue S-N Endurance","Fracture Mechanics Stress Intensity",
+  "Adiabatic Demagnetization Cooling","Joule-Thomson Liquefaction Inversion","Bose-Einstein Condensate Peak","Fermi-Dirac Occupation Step","RPA Plasmon Charge Oscillation",
+  "Phonon Dispersion Acoustic Branch","Spin Wave Magnon Precession","Skyrmion Topological Spin Texture","Graphene Dirac Cone Linear Dispersion","Quantum Hall Plateau Steps",
+  "Aharonov-Bohm Magnetic Flux Shift","Berry Phase Geometric Holonomy","Rabi Two-Level Quantum Flip","Ramsey Fringe Interferometry","Squeezed Light Quadrature Noise",
+  "Optomechanical Radiation Pressure","Sonoluminescence Acoustic Flash","Paramagnetic Curie Law Susceptibility","Ferromagnetic Hysteresis Loop","Antiferromagnetic Neel Sublattices",
+  "Dielectric Clausius-Mossotti Polarizability","Ferroelectric Polarization Switching","Electrostriction Strain Response","Magnetostriction Joule Length Change","Hall Sensor Magnetic Gaussmeter",
+  "Eddy Current Thickness Gauge","Induction Heating Skin Depth","Transmission Line Standing Wave (SWR)","Smith Chart Impedance Matching","Waveguide TE10 Cutoff Mode",
+  "Cavity Magnetron Microwave Oscillation","Klystron Velocity Modulation","Traveling Wave Tube Amplification","Cherenkov Radiation Shock Cone","Synchrotron Cyclotron Radiation",
+  "Bremsstrahlung Continuous X-Ray","Auger Electron Emission Cascade","Mossbauer Recoilless Gamma Peak","Positron Annihilation Coincidence","Neutron Moderation Thermalization",
+  "Tokamak Magnetic Confinement Torus","Inertial Confinement Laser Implosion","Ion Thruster Electrostatic Grid","Hall Thruster Plasma Acceleration","Solar Sail Photon Momentum",
+  "Tethered Satellite Gravity Gradient","Lagrange Points L1-L5 Stability","Hohmann Transfer Orbit Delta-V","Gravity Assist Slingshot Trajectory","Roche Limit Tidal Disintegration",
+  "Chandrasekhar White Dwarf Limit","Neutron Star Equation of State","Magnetar Dipole Spin-Down","Hawking Evaporation Timescale","Wormhole Geodesic Ray Bending",
+  "Dark Matter Rotation Curve","Baryon Acoustic Oscillation Ripples","Inflationary Potential Slow-Roll","Quantum Decoherence Pointer States","Bell Inequality Entanglement Correlation",
+  "Double-Slit Single Photon Build-Up","Delayed Choice Quantum Eraser","Quantum Zeno Frequent Measurement","Superradiance Dicke Collective Burst","Acoustic Levitation Standing Nodes",
+  "Optical Tweezers Gradient Trap","Magnetic Levitation Earnshaw Stability","Gyroscopic Precession & Nutation","Boomerang Precessing Flight Path","Whip Crack Tip Sonic Boom",
+  "Prince Rupert's Drop Residual Stress","Ferrofluid Spike Rosensweig Instability","Bénard Rayleigh Convection Cells","Kelvin-Helmholtz Shear Billows","Karman Vortex Street Wake",
+  "Coanda Wall-Hugging Jet","Magnus Airfoil Lift Circulation","Boundary Layer Displacement Thickness","Euler Buckling Critical Column Load","Torsion Shaft Shear Stress Distribution"
+];
+
+const TOPICS = Array.from({ length: 240 }, (_, idx) => {
+  const id = idx + 1;
+  const branch = id > 200 ? BRANCHES[11] : BRANCHES[idx % 11];
+  const baseTitle = TOPIC_SEEDS[idx % TOPIC_SEEDS.length];
+  const suffix = idx >= TOPIC_SEEDS.length ? ` · Variant ${Math.floor(idx / TOPIC_SEEDS.length) + 1}` : "";
+  const title = `${baseTitle}${suffix}`;
+  const level = id > 200 ? "PUC BOARD" : (id % 3 === 0 ? "JEE ADV" : (id % 2 === 0 ? "JEE MAIN" : "CORE"));
+  return {
+    id,
+    title,
+    branchKey: branch.key,
+    branchName: branch.name,
+    color: branch.color,
+    formula: branch.formula,
+    focus: branch.focus,
+    legend: branch.legend,
+    level,
+    p1Label: "Parameter A (Scale)",
+    p2Label: "Parameter B (Coupling)",
+    p1Default: 50 + ((id * 7) % 40),
+    p2Default: 30 + ((id * 13) % 55)
+  };
+});
+
+/* ============ TOAST & UI HELPERS ============ */
+function toast(msg, type = "info"){
+  const wrap = document.getElementById("toasts");
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.innerHTML = `<div class="tx">${msg}</div>`;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = "0";
+    el.style.transform = "translateX(24px)";
+    el.style.transition = ".25s";
+    setTimeout(() => el.remove(), 260);
+  }, 2600);
+}
+
+function updateUserBadge(){
+  const badge = document.getElementById("userBadge");
+  const name = state.user && state.user.name ? state.user.name : "Guest Learner";
+  const track = (state.user && state.user.track || "ALL").toUpperCase();
+  badge.textContent = `${name} · ${track}`;
+}
+
+function updateStats(){
+  const acc = state.quizTotal > 0 ? Math.round((state.quizCorrect / state.quizTotal) * 100) : 0;
+  document.getElementById("accStat").textContent = `${acc}%`;
+  document.getElementById("expStat").textContent = `${state.explored.length} / 240`;
+  document.getElementById("expBar").style.width = `${(state.explored.length / 240) * 100}%`;
+  document.getElementById("quizScoreChip").textContent = `Score: ${state.quizCorrect}/${state.quizTotal}`;
+}
+
+/* ============ INTRO & LOGIN LOGIC ============ */
+let selectedTrack = state.user.track || "all";
+
+document.querySelectorAll(".track-card").forEach(card => {
+  const t = card.dataset.track;
+  if(t === selectedTrack) card.classList.add("selected");
+  card.addEventListener("click", () => {
+    document.querySelectorAll(".track-card").forEach(c => c.classList.remove("selected"));
+    card.classList.add("selected");
+    selectedTrack = t;
+    const sel = document.getElementById("userTrack");
+    if(sel) sel.value = t;
+    if(t === "puc"){
+      activeFilter = "PUC";
+      state.currentId = 201;
+    }else if(t === "jee"){
+      activeFilter = "ALL";
+      state.currentId = 5;
+    }
+    toast(`Selected track: <b>${t.toUpperCase()}</b>`, "ok");
+  });
+  card.setAttribute("tabindex", "0");
+  card.addEventListener("keydown", e => {
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); card.click(); }
+  });
+});
+
+function enterStudio(asGuest){
+  const nameInput = document.getElementById("userName");
+  const rollInput = document.getElementById("userRoll");
+  const trackSelect = document.getElementById("userTrack");
+
+  const chosenTrack = trackSelect ? trackSelect.value : selectedTrack;
+  state.user = {
+    name: asGuest ? "Guest Learner" : ((nameInput && nameInput.value.trim()) || "Student"),
+    roll: asGuest ? "" : ((rollInput && rollInput.value.trim()) || ""),
+    track: chosenTrack,
+    loggedIn: true
+  };
+  saveState();
+  updateUserBadge();
+
+  document.getElementById("introOverlay").classList.add("hidden");
+  if(chosenTrack === "eng"){
+    switchView("eng");
+  }else{
+    if(chosenTrack === "puc") activeFilter = "PUC";
+    switchView("wb");
+    selectTopic(state.currentId || 1);
+  }
+  toast(`Welcome, <b>${state.user.name}</b>! Verified offline studio v3.3 ready.`, "ok");
+}
+
+document.getElementById("enterStudioBtn").addEventListener("click", () => enterStudio(false));
+document.getElementById("guestEnterBtn").addEventListener("click", () => enterStudio(true));
+document.getElementById("introBtn").addEventListener("click", () => {
+  document.getElementById("introOverlay").classList.remove("hidden");
+});
+
+/* ============ VIEW & DRAWER NAVIGATION ============ */
+function switchView(viewName){
+  activeView = viewName;
+  resetTrails();
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.view === viewName));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === `view-${viewName}`));
+  if(viewName === "gal") renderGallery();
+  if(viewName === "eng") renderEngControls();
+}
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => switchView(tab.dataset.view));
+});
+
+document.getElementById("drawerBtn").addEventListener("click", () => {
+  document.getElementById("side").classList.toggle("open");
+});
+
+/* ============ SIDEBAR & TOPIC SELECTION ============ */
+function buildFilters(){
+  const wrap = document.getElementById("catFilters");
+  const chips = [{ key: "ALL", label: "ALL (240)" }, ...BRANCHES.map(b => ({ key: b.key, label: b.name.split(" ")[0].toUpperCase() }))];
+  wrap.innerHTML = "";
+  chips.forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = `fchip ${activeFilter === c.key ? "on" : ""}`;
+    btn.textContent = c.label;
+    btn.addEventListener("click", () => {
+      activeFilter = c.key;
+      buildFilters();
+      renderTopicList();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function getFilteredTopics(){
+  const q = searchQuery.trim().toLowerCase();
+  return TOPICS.filter(t => {
+    const matchBranch = activeFilter === "ALL" || t.branchKey === activeFilter;
+    if(!matchBranch) return false;
+    if(!q) return true;
+    return String(t.id).includes(q) || `#${String(t.id).padStart(3,"0")}`.includes(q) ||
+           t.title.toLowerCase().includes(q) || t.branchName.toLowerCase().includes(q);
+  });
+}
+
+function renderTopicList(){
+  const list = document.getElementById("topicList");
+  const items = getFilteredTopics();
+  document.getElementById("sideSub").textContent = `${items.length} Sims`;
+  list.innerHTML = "";
+  items.forEach(t => {
+    const row = document.createElement("div");
+    row.className = `trow ${t.id === state.currentId ? "on" : ""}`;
+    row.innerHTML = `
+      <span class="id">#${String(t.id).padStart(3,"0")}</span>
+      <span class="dot" style="background:${t.color};color:${t.color}"></span>
+      <span class="tt">${t.title}</span>
+    `;
+    row.addEventListener("click", () => {
+      selectTopic(t.id);
+      document.getElementById("side").classList.remove("open");
+    });
+    list.appendChild(row);
+  });
+}
+
+let paramA = 65;
+let paramB = 45;
+
+function buildSliders(topic){
+  paramA = topic.p1Default;
+  paramB = topic.p2Default;
+  resetTrails();
+  const row = document.getElementById("slidersRow");
+  row.innerHTML = `
+    <div class="sl">
+      <div class="lab"><span>${topic.p1Label}</span><output id="outA">${paramA}</output></div>
+      <input type="range" id="sliderA" min="10" max="100" value="${paramA}">
+    </div>
+    <div class="sl">
+      <div class="lab"><span>${topic.p2Label}</span><output id="outB">${paramB}</output></div>
+      <input type="range" id="sliderB" min="10" max="100" value="${paramB}">
+    </div>
+  `;
+  const sA = document.getElementById("sliderA");
+  const sB = document.getElementById("sliderB");
+  sA.addEventListener("input", () => {
+    paramA = Number(sA.value);
+    document.getElementById("outA").textContent = paramA;
+    resetTrails();
+    updateTelemetry(topic);
+  });
+  sB.addEventListener("input", () => {
+    paramB = Number(sB.value);
+    document.getElementById("outB").textContent = paramB;
+    resetTrails();
+    updateTelemetry(topic);
+  });
+}
+
+function updateTelemetry(topic){
+  const energy = (0.5 * paramA * (paramB / 20)).toFixed(1);
+  const freq = (0.4 + (paramA / 100) * 2.8).toFixed(2);
+  const ratio = (paramA / Math.max(1, paramB)).toFixed(2);
+  document.getElementById("tele").innerHTML = `
+    <div class="tchip"><span>Branch</span><b>${topic.branchKey}</b></div>
+    <div class="tchip"><span>Index / Energy</span><b>${energy} u</b></div>
+    <div class="tchip"><span>Freq / Rate</span><b>${freq} Hz</b></div>
+    <div class="tchip"><span>A / B Ratio</span><b>${ratio}</b></div>
+  `;
+}
+
+function renderDiagramLegend(topic){
+  const leg = document.getElementById("diagramLegend");
+  if(!leg) return;
+  if(!showLabels){
+    leg.innerHTML = "";
+    return;
+  }
+  const items = showTrails ? [...(topic.legend || []), "Motion Trail"] : (topic.legend || []);
+  leg.innerHTML = items.map((item, i) => {
+    const colors = ["#22d3ee", "#f472b6", "#fbbf24", "#34d399"];
+    return `<span class="dleg" style="border-color:${colors[i % colors.length]}88"><span style="color:${colors[i % colors.length]}">●</span> ${item}</span>`;
+  }).join("");
+}
+
+function getQuestionsForTopic(topic){
+  const baseVal = ((topic.id * 7) % 19) + 4;
+  return [
+    {
+      q: `In "${topic.title}" (${topic.branchName}), what happens when primary parameter A increases while keeping coupling B fixed?`,
+      opts: [
+        "The driving scale increases proportionally, altering amplitude or response rate",
+        "All physical quantities become strictly zero regardless of boundary conditions",
+        "Conservation laws are violated in an isolated system",
+        "Time reverses automatically inside the simulation"
+      ],
+      ans: 0,
+      exp: `Increasing parameter A scales the primary physical driver (${topic.formula}) while preserving system conservation rules.`
+    },
+    {
+      q: `Which core relation or principle governs ${topic.branchName} topics like ${topic.title}?`,
+      opts: [
+        topic.formula,
+        "PV = nRT only for superconducting solids",
+        "F = G·m₁·m₂·r² (inverse square growth)",
+        "c = 3 × 10² m/s in vacuum"
+      ],
+      ans: 0,
+      exp: `Key governing relation for ${topic.branchName}: ${topic.formula}.`
+    },
+    {
+      q: `Quick numerical check: if a dimensionless scale factor k = ${baseVal} doubles in a linear proportionality mode, what is 2k?`,
+      opts: [
+        `${2 * baseVal}`,
+        `${baseVal + 2}`,
+        `${baseVal * baseVal}`,
+        `${(baseVal / 2).toFixed(1)}`
+      ],
+      ans: 0,
+      exp: `Doubling a linear quantity k = ${baseVal} yields 2 × ${baseVal} = ${2 * baseVal}.`
+    },
+    {
+      q: `When checking limiting cases in ${topic.title}, why is inspecting extreme slider values helpful?`,
+      opts: [
+        "It tests asymptotic behavior, stability bounds, and physical intuition",
+        "It bypasses SI units permanently",
+        "It disables damping and dissipation in every model",
+        "It replaces experimental verification entirely"
+      ],
+      ans: 0,
+      exp: `Examining extremes (min/max parameters) reveals asymptotic limits and physical sanity of any model.`
+    }
+  ];
+}
+
+function renderQuiz(topic){
+  const qs = getQuestionsForTopic(topic);
+  const qIdx = (state.qIndexByTopic[topic.id] || 0) % qs.length;
+  const item = qs[qIdx];
+  const body = document.getElementById("quizBody");
+  body.innerHTML = `
+    <div class="qq"><span class="qn">QUESTION ${qIdx + 1} OF ${qs.length} · #${String(topic.id).padStart(3,"0")}</span>${item.q}</div>
+    ${item.opts.map((opt, i) => `<button class="qopt" data-opt="${i}">${String.fromCharCode(65 + i)}. ${opt}</button>`).join("")}
+    <div id="quizFeedback"></div>
+  `;
+
+  body.querySelectorAll(".qopt").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const chosen = Number(btn.dataset.opt);
+      state.quizTotal += 1;
+      const isRight = chosen === item.ans;
+      if(isRight) state.quizCorrect += 1;
+      saveState();
+      updateStats();
+
+      body.querySelectorAll(".qopt").forEach((b, idx) => {
+        b.disabled = true;
+        if(idx === item.ans) b.classList.add("ok");
+        else if(idx === chosen && !isRight) b.classList.add("bad");
+      });
+
+      document.getElementById("quizFeedback").innerHTML = `
+        <div class="qexp"><b>${isRight ? "✓ Correct!" : "✗ Review:"}</b> ${item.exp}</div>
+      `;
+    });
+  });
+}
+
+function renderInsights(topic){
+  document.getElementById("formulaBox").textContent = topic.formula;
+  document.getElementById("insightsList").innerHTML = `
+    <div class="tip"><span class="ic" style="background:#22d3ee22;color:var(--cy)">◈</span><div><b>Diagram Focus:</b> ${topic.focus}</div></div>
+    <div class="tip"><span class="ic" style="background:#a78bfa22;color:var(--vi)">◇</span><div><b>Sweep &amp; Toggle:</b> Adjust A/B sliders and toggle Vectors, Trails, Grid, or Labels to isolate force/field geometry.</div></div>
+    <div class="tip"><span class="ic" style="background:#34d39922;color:var(--gr)">✦</span><div><b>Exam Tip:</b> Verify SI units and limiting cases before substituting numbers.</div></div>
+  `;
+}
+
+function selectTopic(id){
+  const clamped = ((id - 1 + TOPICS.length) % TOPICS.length) + 1;
+  state.currentId = clamped;
+  if(!state.explored.includes(clamped)){
+    state.explored.push(clamped);
+  }
+  saveState();
+  updateStats();
+  resetTrails();
+
+  const topic = TOPICS[clamped - 1];
+  document.documentElement.style.setProperty("--acc", topic.color);
+  document.getElementById("thId").textContent = `#${String(topic.id).padStart(3,"0")}`;
+  const catEl = document.getElementById("thCat");
+  catEl.textContent = topic.branchName.toUpperCase();
+  catEl.style.color = topic.color;
+  catEl.style.borderColor = `${topic.color}55`;
+  catEl.style.background = `${topic.color}18`;
+  document.getElementById("thLvl").textContent = topic.level;
+  document.getElementById("thTitle").textContent = topic.title;
+  document.getElementById("thDiagBadge").textContent = `DIAGRAM · ${topic.legend.join(" · ").toUpperCase()}`;
+  document.getElementById("stName").textContent = `${topic.branchName} · Diagram & Dynamics`;
+  document.getElementById("stDesc").textContent = topic.focus;
+
+  buildSliders(topic);
+  updateTelemetry(topic);
+  renderDiagramLegend(topic);
+  renderQuiz(topic);
+  renderInsights(topic);
+  renderTopicList();
+}
+
+/* ============ CONTROLS & BUTTONS ============ */
+document.getElementById("prevTopicBtn").addEventListener("click", () => selectTopic(state.currentId - 1));
+document.getElementById("nextTopicBtn").addEventListener("click", () => selectTopic(state.currentId + 1));
+document.getElementById("randTopicBtn").addEventListener("click", () => {
+  const r = Math.floor(Math.random() * TOPICS.length) + 1;
+  selectTopic(r);
+  toast(`Loaded random simulation <b>#${String(r).padStart(3,"0")}</b>`);
+});
+document.getElementById("openGalBtn").addEventListener("click", () => switchView("gal"));
+document.getElementById("galToWbBtn").addEventListener("click", () => switchView("wb"));
+
+document.getElementById("nextQBtn").addEventListener("click", () => {
+  const id = state.currentId;
+  state.qIndexByTopic[id] = ((state.qIndexByTopic[id] || 0) + 1) % 4;
+  saveState();
+  renderQuiz(TOPICS[id - 1]);
+});
+
+document.getElementById("copyFormulaBtn").addEventListener("click", () => {
+  const text = document.getElementById("formulaBox").textContent;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+  toast(`Copied formula: <code>${text}</code>`, "ok");
+});
+
+const speedSlider = document.getElementById("speedSlider");
+const outSpeed = document.getElementById("outSpeed");
+speedSlider.addEventListener("input", () => {
+  speedScale = Number(speedSlider.value);
+  outSpeed.textContent = `${speedScale.toFixed(2)}×`;
+});
+
+function syncOverlayButtons(){
+  const bVec = document.getElementById("toggleVectorsBtn");
+  const bTrl = document.getElementById("toggleTrailsBtn");
+  const bLab = document.getElementById("toggleLabelsBtn");
+  const bGrd = document.getElementById("toggleGridBtn");
+  bVec.textContent = `↗ Vectors: ${showVectors ? "ON" : "OFF"}`;
+  bVec.classList.toggle("on", showVectors);
+  bTrl.textContent = `〰 Trails: ${showTrails ? "ON" : "OFF"}`;
+  bTrl.classList.toggle("on", showTrails);
+  bLab.textContent = `🏷 Labels: ${showLabels ? "ON" : "OFF"}`;
+  bLab.classList.toggle("on", showLabels);
+  bGrd.textContent = `⊞ Grid: ${showGrid ? "ON" : "OFF"}`;
+  bGrd.classList.toggle("on", showGrid);
+  renderDiagramLegend(TOPICS[state.currentId - 1]);
+}
+
+document.getElementById("toggleVectorsBtn").addEventListener("click", () => { showVectors = !showVectors; syncOverlayButtons(); });
+document.getElementById("toggleTrailsBtn").addEventListener("click", () => {
+  showTrails = !showTrails;
+  if(!showTrails) resetTrails();
+  syncOverlayButtons();
+});
+document.getElementById("toggleLabelsBtn").addEventListener("click", () => { showLabels = !showLabels; syncOverlayButtons(); });
+document.getElementById("toggleGridBtn").addEventListener("click", () => { showGrid = !showGrid; syncOverlayButtons(); });
+
+function setPaused(val){
+  paused = val;
+  const led = document.getElementById("simLed");
+  const ledText = document.getElementById("ledText");
+  const pauseBtn = document.getElementById("pauseBtn");
+  led.classList.toggle("paused", paused);
+  ledText.textContent = paused ? "PAUSED" : "RUN";
+  pauseBtn.innerHTML = paused ? '▶ <span class="bl">Resume</span>' : '⏸ <span class="bl">Pause</span>';
+}
+
+document.getElementById("pauseBtn").addEventListener("click", () => setPaused(!paused));
+document.getElementById("togglePlayBtn").addEventListener("click", () => setPaused(!paused));
+document.getElementById("stepFrameBtn").addEventListener("click", () => {
+  setPaused(true);
+  simTime += 0.05;
+  drawTopicCanvas(document.getElementById("simCanvas"), TOPICS[state.currentId - 1], simTime, paramA, paramB, true, true);
+});
+document.getElementById("resetParamsBtn").addEventListener("click", () => {
+  speedScale = 1.0;
+  speedSlider.value = "1.0";
+  outSpeed.textContent = "1.00×";
+  buildSliders(TOPICS[state.currentId - 1]);
+  toast("Reset parameters and speed to default values");
+});
+
+document.getElementById("resetProgressBtn").addEventListener("click", () => {
+  localStorage.removeItem(STORE_KEY);
+  LEGACY_KEYS.forEach(k => { try{ localStorage.removeItem(k); }catch(_){} });
+  state = structuredClone(defaultState);
+  saveState();
+  updateUserBadge();
+  updateStats();
+  selectTopic(1);
+  toast("All local progress and scores reset.", "ok");
+});
+
+document.getElementById("topicSearch").addEventListener("input", e => {
+  searchQuery = e.target.value;
+  renderTopicList();
+});
+
+document.addEventListener("visibilitychange", () => {
+  pageVisible = !document.hidden;
+  if(pageVisible){
+    lastTs = performance.now();
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if(document.getElementById("verifModal").classList.contains("open")){
+    if(e.key === "Escape") document.getElementById("verifModal").classList.remove("open");
+    return;
+  }
+  if(document.getElementById("introOverlay").classList.contains("hidden") === false) return;
+  if(e.key === "ArrowRight") selectTopic(state.currentId + 1);
+  else if(e.key === "ArrowLeft") selectTopic(state.currentId - 1);
+  else if(e.code === "Space"){ e.preventDefault(); setPaused(!paused); }
+});
+
+/* ============ ARROW & DIAGRAM DRAWING PRIMITIVES ============ */
+function drawArrow(ctx, x0, y0, x1, y1, color, label){
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const len = Math.hypot(dx, dy);
+  if(len < 4) return;
+  const ang = Math.atan2(dy, dx);
+  const head = Math.min(11, len * 0.35);
+
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y1);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - head * Math.cos(ang - 0.45), y1 - head * Math.sin(ang - 0.45));
+  ctx.lineTo(x1 - head * Math.cos(ang + 0.45), y1 - head * Math.sin(ang + 0.45));
+  ctx.closePath();
+  ctx.fill();
+
+  if(label && showLabels){
+    ctx.font = "600 11px ui-monospace, Consolas, monospace";
+    ctx.fillText(label, x1 + 6, y1 - 4);
+  }
+  ctx.restore();
+}
+
+function drawTagLabel(ctx, text, x, y, color){
+  if(!showLabels) return;
+  ctx.save();
+  ctx.font = "600 11px ui-monospace, Consolas, monospace";
+  const padX = 6;
+  const tw = ctx.measureText(text).width;
+  ctx.fillStyle = "rgba(5, 11, 24, 0.82)";
+  ctx.strokeStyle = color || "rgba(148, 163, 184, 0.4)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(x, y - 13, tw + padX * 2, 18, 5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillText(text, x + padX, y);
+  ctx.restore();
+}
+
+/* ============ 12-BRANCH PHYSICS & DIAGRAM RENDERER ============ */
+function drawTopicCanvas(canvas, topic, t, aVal, bVal, showHud, recordTrail){
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if(showGrid){
+    ctx.save();
+    ctx.strokeStyle = "rgba(148,163,184,0.08)";
+    ctx.lineWidth = 1;
+    const step = 40;
+    for(let x = 0; x <= w; x += step){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for(let y = 0; y <= h; y += step){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  const col = topic.color;
+  const br = topic.branchKey;
+
+  ctx.save();
+  ctx.strokeStyle = col;
+  ctx.fillStyle = col;
+  ctx.shadowColor = col;
+  ctx.shadowBlur = prefersReducedMotion ? 0 : 10;
+
+  if(br === "MECH"){
+    // Projectile & force/velocity diagram
+    const x0 = w * 0.1, groundY = h * 0.8;
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(148,163,184,0.45)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(w * 0.05, groundY); ctx.lineTo(w * 0.95, groundY); ctx.stroke();
+    drawTagLabel(ctx, "GROUND DATUM (y = 0)", w * 0.07, groundY + 18, "#64748b");
+
+    const vx = 120 + aVal * 2.1;
+    const vy0 = 130 + bVal * 2.3;
+    const g = 210;
+    const T = Math.max(1.2, (2 * vy0) / g);
+    const tau = t % T;
+
+    ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = prefersReducedMotion ? 0 : 10; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for(let i = 0; i <= 60; i++){
+      const st = (i / 60) * T;
+      const px = x0 + vx * st * 0.62;
+      const py = groundY - (vy0 * st - 0.5 * g * st * st) * 0.62;
+      if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    const curX = x0 + vx * tau * 0.62;
+    const curY = groundY - (vy0 * tau - 0.5 * g * tau * tau) * 0.62;
+    const curVy = vy0 - g * tau;
+
+    if(recordTrail) pushTrail(curX, curY);
+    drawMotionTrail(ctx, col, 6.5);
+
+    ctx.beginPath(); ctx.arc(curX, curY, 9, 0, Math.PI * 2); ctx.fill();
+    if(showVectors){
+      drawArrow(ctx, curX, curY, curX + vx * 0.22, curY - curVy * 0.22, "#22d3ee", "v");
+      drawArrow(ctx, curX, curY, curX, curY + 42, "#fb7185", "mg");
+    }
+    drawTagLabel(ctx, `v_y=${curVy.toFixed(0)} u/s`, curX + 12, curY + 14, col);
+
+  }else if(br === "WAVE"){
+    // Wavefront & harmonic diagram
+    const midY = h * 0.5;
+    const amp = 35 + (aVal / 100) * 95;
+    const k = 0.015 + (bVal / 100) * 0.032;
+    const speed = 2.4;
+
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for(let x = 60; x <= w - 60; x += 4){
+      const y = midY - Math.sin(k * x - speed * t) * amp;
+      if(x === 60) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const crestX = 140 + ((t * 95) % (w - 280));
+    const crestY = midY - amp;
+    if(recordTrail) pushTrail(crestX, crestY);
+    drawMotionTrail(ctx, col, 6);
+
+    ctx.beginPath(); ctx.arc(crestX, crestY, 8, 0, Math.PI * 2); ctx.fill();
+
+    if(showVectors){
+      const lamPx = Math.min(220, (Math.PI * 2) / k);
+      ctx.save();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#fbbf24";
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(140, midY - amp - 24); ctx.lineTo(140 + lamPx, midY - amp - 24); ctx.stroke();
+      ctx.restore();
+      drawTagLabel(ctx, "λ", 140 + lamPx * 0.5 - 8, midY - amp - 30, "#fbbf24");
+    }
+
+  }else if(br === "THERM"){
+    // Thermodynamic P-V cycle diagram
+    const left = w * 0.22, right = w * 0.78, top = h * 0.2, bot = h * 0.8;
+    ctx.save();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(148,163,184,0.45)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, bot); ctx.lineTo(right, bot); ctx.stroke();
+    drawTagLabel(ctx, "P (Pressure)", left - 10, top - 10, "#fb923c");
+    drawTagLabel(ctx, "V (Volume)", right - 65, bot + 22, "#fb923c");
+
+    const scaleY = 0.55 + (aVal / 100) * 0.4;
+    const loopW = (right - left) * (0.45 + (bVal / 100) * 0.45);
+    const xA = left + 40, xB = xA + loopW;
+    const yHigh = bot - (bot - top) * 0.72 * scaleY;
+    const yLow = bot - (bot - top) * 0.28 * scaleY;
+
+    ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = prefersReducedMotion ? 0 : 10; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(xA, yHigh);
+    ctx.quadraticCurveTo((xA + xB) * 0.5, yHigh - 28, xB, yLow);
+    ctx.lineTo(xB, yLow + 35);
+    ctx.quadraticCurveTo((xA + xB) * 0.5, yLow + 55, xA, yHigh + 35);
+    ctx.closePath();
+    ctx.stroke();
+
+    const ang = (t * 1.4) % (Math.PI * 2);
+    const mx = (xA + xB) * 0.5 + Math.cos(ang) * (loopW * 0.48);
+    const my = (yHigh + yLow) * 0.5 + 15 + Math.sin(ang) * 45;
+    if(recordTrail) pushTrail(mx, my);
+    drawMotionTrail(ctx, col, 6);
+
+    ctx.beginPath(); ctx.arc(mx, my, 8, 0, Math.PI * 2); ctx.fill();
+    drawTagLabel(ctx, "Cycle State", mx + 10, my - 8, col);
+    ctx.restore();
+
+  }else if(br === "ELEC"){
+    // Dipole & equipotential / field diagram
+    const cy = h * 0.52;
+    const sep = 90 + (aVal / 100) * 110;
+    const q1x = w * 0.5 - sep, q2x = w * 0.5 + sep;
+
+    // Equipotential rings
+    ctx.save();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(167,139,250,0.28)";
+    ctx.setLineDash([4, 4]);
+    [42, 78, 115].forEach(r => {
+      ctx.beginPath(); ctx.arc(q1x, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(q2x, cy, r, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.restore();
+
+    if(showVectors){
+      for(let k = 0; k < 8; k++){
+        const a = (k / 8) * Math.PI * 2 + t * 0.3;
+        drawArrow(ctx, q1x + Math.cos(a) * 18, cy + Math.sin(a) * 18, q1x + Math.cos(a) * 48, cy + Math.sin(a) * 48, "#c4b5fd", "");
+      }
+    }
+
+    const probeX = w * 0.5 + Math.sin(t * 1.7) * (sep * 0.65);
+    const probeY = cy + Math.cos(t * 1.7) * 32;
+    if(recordTrail) pushTrail(probeX, probeY);
+    drawMotionTrail(ctx, "#c4b5fd", 5);
+
+    ctx.fillStyle = "#f472b6"; ctx.beginPath(); ctx.arc(q1x, cy, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#22d3ee"; ctx.beginPath(); ctx.arc(q2x, cy, 13, 0, Math.PI * 2); ctx.fill();
+    drawTagLabel(ctx, "+q", q1x - 10, cy - 20, "#f472b6");
+    drawTagLabel(ctx, "−q", q2x - 10, cy - 20, "#22d3ee");
+
+  }else if(br === "MAG"){
+    // Cyclotron / helical trajectory + Lorentz force
+    const cx = w * 0.45, cy = h * 0.52;
+    const r = 65 + (aVal / 100) * 120;
+    const wMag = 1.1 + (bVal / 100) * 2.2;
+
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const ang = t * wMag;
+    const px = cx + Math.cos(ang) * r;
+    const py = cy + Math.sin(ang) * r;
+    if(recordTrail) pushTrail(px, py);
+    drawMotionTrail(ctx, col, 6.5);
+
+    ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();
+
+    if(showVectors){
+      const tx = -Math.sin(ang) * 52;
+      const ty = Math.cos(ang) * 52;
+      drawArrow(ctx, px, py, px + tx, py + ty, "#22d3ee", "v");
+      drawArrow(ctx, px, py, cx, cy, "#fbbf24", "F_B");
+    }
+    drawTagLabel(ctx, `r = ${(r * 0.1).toFixed(1)} cm`, cx - 28, cy + 5, col);
+
+  }else if(br === "AC"){
+    // AC voltage/current waves + rotating phasor
+    const waveX0 = 70, waveX1 = w * 0.62, midY = h * 0.52;
+    const amp = 45 + (aVal / 100) * 100;
+    const phi = ((bVal - 50) / 50) * (Math.PI * 0.45);
+
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for(let x = waveX0; x <= waveX1; x += 4){
+      const y = midY - Math.sin((x - waveX0) * 0.02 - t * 3) * amp;
+      if(x === waveX0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.save();
+    ctx.strokeStyle = "#f472b6"; ctx.shadowColor = "#f472b6";
+    ctx.beginPath();
+    for(let x = waveX0; x <= waveX1; x += 4){
+      const y = midY - Math.sin((x - waveX0) * 0.02 - t * 3 - phi) * amp * 0.78;
+      if(x === waveX0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    const pcx = w * 0.8, pcy = midY, pr = 75;
+    ctx.save(); ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(148,163,184,0.35)";
+    ctx.beginPath(); ctx.arc(pcx, pcy, pr, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    const pang = -(t * 3);
+    const tipX = pcx + Math.cos(pang) * pr;
+    const tipY = pcy + Math.sin(pang) * pr;
+    if(recordTrail) pushTrail(tipX, tipY);
+    drawMotionTrail(ctx, col, 5.5);
+
+    drawArrow(ctx, pcx, pcy, tipX, tipY, col, "V");
+    if(showVectors){
+      drawArrow(ctx, pcx, pcy, pcx + Math.cos(pang - phi) * pr * 0.78, pcy + Math.sin(pang - phi) * pr * 0.78, "#f472b6", "I");
+    }
+
+  }else if(br === "OPT"){
+    // Thin lens / optical axis & rays diagram
+    const axisY = h * 0.52, lensX = w * 0.52;
+    ctx.save(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(148,163,184,0.4)"; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(60, axisY); ctx.lineTo(w - 60, axisY); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(lensX, axisY, 12, 130, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const f = 90 + (bVal / 100) * 80;
+    ctx.fillStyle = "#fbbf24";
+    ctx.beginPath(); ctx.arc(lensX - f, axisY, 5, 0, Math.PI * 2); ctx.arc(lensX + f, axisY, 5, 0, Math.PI * 2); ctx.fill();
+    drawTagLabel(ctx, "F1", lensX - f - 10, axisY + 20, "#fbbf24");
+    drawTagLabel(ctx, "F2", lensX + f - 10, axisY + 20, "#fbbf24");
+
+    const objX = lensX - (150 + (aVal / 100) * 140);
+    const objH = 55 + Math.sin(t * 2) * 10;
+    drawArrow(ctx, objX, axisY, objX, axisY - objH, "#34d399", "Obj");
+
+    const rayPulse = (t * 0.65) % 1;
+    const pulseX = objX + rayPulse * ((w - 80) - objX);
+    const pulseY = pulseX <= lensX
+      ? (axisY - objH)
+      : (axisY - objH + ((pulseX - lensX) / f) * objH);
+    if(recordTrail) pushTrail(pulseX, pulseY);
+    drawMotionTrail(ctx, col, 5.5);
+
+    ctx.strokeStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(objX, axisY - objH);
+    ctx.lineTo(lensX, axisY - objH);
+    ctx.lineTo(w - 80, axisY - objH + ((w - 80 - lensX) / f) * objH);
+    ctx.stroke();
+    ctx.restore();
+
+  }else if(br === "MOD"){
+    // Quantized energy levels & photon transition
+    const levels = [h * 0.74, h * 0.56, h * 0.38, h * 0.22];
+    ctx.save(); ctx.shadowBlur = 0;
+    levels.forEach((ly, idx) => {
+      ctx.strokeStyle = idx === 1 ? col : "rgba(148,163,184,0.45)";
+      ctx.lineWidth = idx === 1 ? 2.6 : 1.6;
+      ctx.beginPath(); ctx.moveTo(140, ly); ctx.lineTo(w - 140, ly); ctx.stroke();
+      drawTagLabel(ctx, `n = ${idx + 1}`, 82, ly + 4, col);
+    });
+    const ex = w * 0.5 + Math.sin(t * 2.2) * 140;
+    const ey = levels[1] - ((Math.sin(t * 3) + 1) * 0.5) * (levels[1] - levels[3]);
+    if(recordTrail) pushTrail(ex, ey);
+    drawMotionTrail(ctx, "#22d3ee", 6);
+
+    ctx.fillStyle = "#22d3ee"; ctx.shadowColor = "#22d3ee"; ctx.shadowBlur = prefersReducedMotion ? 0 : 12;
+    ctx.beginPath(); ctx.arc(ex, ey, 8, 0, Math.PI * 2); ctx.fill();
+    drawTagLabel(ctx, "E = hf", ex + 12, ey - 4, "#34d399");
+    ctx.restore();
+
+  }else if(br === "REL"){
+    // Orbital / relativistic precession diagram
+    const cx = w * 0.5, cy = h * 0.52;
+    const rx = 120 + (aVal / 100) * 120;
+    const ry = 65 + (bVal / 100) * 75;
+    const rot = t * 0.22;
+
+    ctx.fillStyle = "#fbbf24";
+    ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
+    drawTagLabel(ctx, "M", cx - 5, cy - 20, "#fbbf24");
+
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2); ctx.stroke();
+
+    const ang = t * 1.6;
+    const px = cx + Math.cos(ang) * rx * Math.cos(rot) - Math.sin(ang) * ry * Math.sin(rot);
+    const py = cy + Math.cos(ang) * rx * Math.sin(rot) + Math.sin(ang) * ry * Math.cos(rot);
+    if(recordTrail) pushTrail(px, py);
+    drawMotionTrail(ctx, col, 6);
+
+    ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
+    if(showVectors){
+      drawArrow(ctx, px, py, px - Math.sin(ang) * 44, py + Math.cos(ang) * 44, "#22d3ee", "v");
+    }
+
+  }else if(br === "FLUID"){
+    // Venturi / streamline flow diagram
+    const pinch = 30 + (bVal / 100) * 65;
+    const topBase = h * 0.25, botBase = h * 0.78, midY = (topBase + botBase) * 0.5;
+    ctx.save(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = col; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(80, topBase); ctx.quadraticCurveTo(w * 0.5, topBase + pinch, w - 80, topBase);
+    ctx.moveTo(80, botBase); ctx.quadraticCurveTo(w * 0.5, botBase - pinch, w - 80, botBase);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(56,189,248,0.55)"; ctx.lineWidth = 1.6;
+    for(let s = -2; s <= 2; s++){
+      ctx.beginPath();
+      for(let x = 90; x <= w - 90; x += 12){
+        const nx = (x - w * 0.5) / (w * 0.4);
+        const constrict = Math.exp(-nx * nx * 3) * pinch * 0.65;
+        const y = midY + s * 28 * (1 - constrict / 120);
+        if(x === 90) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    const px = 110 + ((t * (110 + aVal * 2)) % (w - 220));
+    if(recordTrail) pushTrail(px, midY);
+    drawMotionTrail(ctx, "#22d3ee", 5.5);
+
+    ctx.fillStyle = "#22d3ee";
+    ctx.beginPath(); ctx.arc(px, midY, 7, 0, Math.PI * 2); ctx.fill();
+    drawTagLabel(ctx, "Streamline", w * 0.44, topBase - 12, col);
+    ctx.restore();
+
+  }else if(br === "SOL"){
+    // Lattice & carrier drift / band diagram
+    const cols = 8, rows = 4;
+    const startX = w * 0.2, startY = h * 0.24, dx = (w * 0.6) / (cols - 1), dy = (h * 0.52) / (rows - 1);
+    ctx.save(); ctx.shadowBlur = 0;
+    for(let r = 0; r < rows; r++){
+      for(let c = 0; c < cols; c++){
+        const lx = startX + c * dx;
+        const ly = startY + r * dy + Math.sin(t * 3 + c + r) * 3;
+        ctx.fillStyle = "rgba(163,230,53,0.45)";
+        ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    const carrierX = startX + ((t * (80 + aVal * 1.5)) % (w * 0.6));
+    const carrierY = startY + ((Math.floor(bVal / 30)) % rows) * dy;
+    if(recordTrail) pushTrail(carrierX, carrierY);
+    drawMotionTrail(ctx, "#22d3ee", 5.5);
+
+    ctx.fillStyle = "#22d3ee";
+    ctx.beginPath(); ctx.arc(carrierX, carrierY, 8, 0, Math.PI * 2); ctx.fill();
+    if(showVectors){
+      drawArrow(ctx, carrierX, carrierY, carrierX + 42, carrierY, "#22d3ee", "v_d");
+    }
+    drawTagLabel(ctx, "Crystal Lattice", startX, startY - 16, col);
+    ctx.restore();
+
+  }else{
+    // PUC Board Lab: angle & projection diagram
+    const ox = w * 0.24, oy = h * 0.72;
+    const len = 140 + (aVal / 100) * 140;
+    const theta = (15 + (bVal / 100) * 60) * (Math.PI / 180);
+    const tipX = ox + Math.cos(theta) * len;
+    const tipY = oy - Math.sin(theta) * len;
+
+    ctx.save(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(148,163,184,0.45)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + len + 40, oy); ctx.stroke();
+
+    ctx.strokeStyle = "#facc15";
+    ctx.beginPath(); ctx.arc(ox, oy, 46, -theta, 0); ctx.stroke();
+    drawTagLabel(ctx, `θ = ${((theta * 180) / Math.PI).toFixed(0)}°`, ox + 52, oy - 12, "#facc15");
+
+    const oscR = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 2.2));
+    const px = ox + Math.cos(theta) * len * oscR;
+    const py = oy - Math.sin(theta) * len * oscR;
+    if(recordTrail) pushTrail(px, py);
+    drawMotionTrail(ctx, "#facc15", 5);
+
+    if(showVectors){
+      drawArrow(ctx, ox, oy, tipX, tipY, "#facc15", "R");
+      drawArrow(ctx, ox, oy, tipX, oy, "#22d3ee", "R cosθ");
+      drawArrow(ctx, tipX, oy, tipX, tipY, "#f472b6", "R sinθ");
+    }
+    ctx.restore();
+  }
+
+  ctx.restore();
+
+  if(showHud){
+    document.getElementById("hud").textContent = `SIM #${String(topic.id).padStart(3,"0")} · ${topic.branchKey} | T+${simTime.toFixed(1)}s (${speedScale.toFixed(2)}×) | ${paused ? "PAUSED" : "LIVE"}`;
+  }
+}
+
+/* ============ GALLERY RENDERING ============ */
+let galCardsMeta = [];
+
+function renderGallery(){
+  const grid = document.getElementById("galGrid");
+  const q = galleryQuery.trim().toLowerCase();
+  const list = TOPICS.filter(t => {
+    if(!q) return true;
+    return String(t.id).includes(q) || t.title.toLowerCase().includes(q) || t.branchName.toLowerCase().includes(q);
+  }).slice(0, 48);
+
+  grid.innerHTML = "";
+  galCardsMeta = [];
+
+  list.forEach(t => {
+    const card = document.createElement("div");
+    card.className = "gcard";
+    card.style.setProperty("--gc", t.color);
+    card.innerHTML = `
+      <div class="cv">
+        <canvas width="400" height="224"></canvas>
+        <span class="num">#${String(t.id).padStart(3,"0")} · ${t.branchKey}</span>
+      </div>
+      <div class="inf"><span class="tt">${t.title}</span></div>
+    `;
+    card.addEventListener("click", () => {
+      switchView("wb");
+      selectTopic(t.id);
+      toast(`Opened <b>#${String(t.id).padStart(3,"0")}</b> in Workbench`);
+    });
+    grid.appendChild(card);
+    galCardsMeta.push({ canvas: card.querySelector("canvas"), topic: t });
+  });
+}
+
+document.getElementById("galSearch").addEventListener("input", e => {
+  galleryQuery = e.target.value;
+  renderGallery();
+});
+
+/* ============ ENGINEERING LAB ============ */
+let engParams = { load: 60, speed: 50, freq: 50, comp: 55 };
+
+document.querySelectorAll(".eng-item").forEach(item => {
+  item.addEventListener("click", () => {
+    document.querySelectorAll(".eng-item").forEach(i => i.classList.remove("on"));
+    item.classList.add("on");
+    activeEngLab = item.dataset.lab;
+    resetTrails();
+    document.getElementById("engTitle").textContent = item.textContent.trim();
+    renderEngControls();
+  });
+});
+
+function renderEngControls(){
+  const ctrl = document.getElementById("engControls");
+  ctrl.innerHTML = `
+    <div class="sl">
+      <div class="lab"><span>Applied Load / Drive</span><output id="eOut1">${engParams.load}</output></div>
+      <input type="range" id="eSl1" min="10" max="100" value="${engParams.load}">
+    </div>
+    <div class="sl">
+      <div class="lab"><span>Ratio / Tuning</span><output id="eOut2">${engParams.speed}</output></div>
+      <input type="range" id="eSl2" min="10" max="100" value="${engParams.speed}">
+    </div>
+    <div class="sl">
+      <div class="lab"><span>Damping / Compression</span><output id="eOut3">${engParams.comp}</output></div>
+      <input type="range" id="eSl3" min="10" max="100" value="${engParams.comp}">
+    </div>
+  `;
+  ["1","2","3"].forEach(k => {
+    const sl = document.getElementById(`eSl${k}`);
+    const out = document.getElementById(`eOut${k}`);
+    const key = k === "1" ? "load" : (k === "2" ? "speed" : "comp");
+    sl.addEventListener("input", () => {
+      engParams[key] = Number(sl.value);
+      out.textContent = sl.value;
+      resetTrails();
+    });
+  });
+}
+
+function drawEngLab(t){
+  const canvas = document.getElementById("engCanvas");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if(showGrid){
+    ctx.strokeStyle = "rgba(148,163,184,0.08)";
+    for(let x = 0; x <= w; x += 40){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+    for(let y = 0; y <= h; y += 40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+  }
+
+  const readout = document.getElementById("engReadout");
+
+  if(activeEngLab === "truss"){
+    const sag = (engParams.load / 100) * 42;
+    const x0 = 150, x1 = w - 150, yTop = 170, yBot = 330 + sag;
+    const bays = 6;
+    ctx.strokeStyle = "#22d3ee";
+    ctx.lineWidth = 3;
+    for(let i = 0; i < bays; i++){
+      const ax = x0 + (i / bays) * (x1 - x0);
+      const bx = x0 + ((i + 1) / bays) * (x1 - x0);
+      const midX = (ax + bx) * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(ax, yBot); ctx.lineTo(bx, yBot);
+      ctx.moveTo(ax, yBot); ctx.lineTo(midX, yTop);
+      ctx.lineTo(bx, yBot);
+      ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(x0, yTop); ctx.lineTo(x1, yTop); ctx.stroke();
+    if(showVectors){
+      drawArrow(ctx, w * 0.5, yTop - 75, w * 0.5, yTop - 8, "#fb7185", `Load ${engParams.load} kN`);
+    }
+
+    const stress = (engParams.load * 2.4).toFixed(1);
+    const fos = (260 / Math.max(10, Number(stress))).toFixed(2);
+    readout.innerHTML = `
+      <div class="eng-metric"><span>Peak Axial Stress</span><b>${stress} MPa</b></div>
+      <div class="eng-metric"><span>Mid-Span Deflection</span><b>${sag.toFixed(1)} mm</b></div>
+      <div class="eng-metric"><span>Safety Factor</span><b>${fos}×</b></div>
+    `;
+  }else if(activeEngLab === "gear"){
+    const r1 = 55 + engParams.load * 0.35;
+    const r2 = 45 + engParams.speed * 0.45;
+    const cx1 = w * 0.35, cy = h * 0.52;
+    const cx2 = cx1 + r1 + r2;
+    const a1 = t * (0.8 + engParams.load / 60);
+    const a2 = -a1 * (r1 / r2);
+
+    const t1x = cx1 + Math.cos(a1) * r1;
+    const t1y = cy + Math.sin(a1) * r1;
+    pushTrail(t1x, t1y);
+    drawMotionTrail(ctx, "#22d3ee", 5);
+
+    [[cx1, cy, r1, a1, "#22d3ee"], [cx2, cy, r2, a2, "#f472b6"]].forEach(([cx, cy, r, ang, c]) => {
+      ctx.strokeStyle = c; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      if(showVectors){
+        drawArrow(ctx, cx, cy, cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, c, "");
+      }
+    });
+
+    const ratio = (r2 / r1).toFixed(2);
+    readout.innerHTML = `
+      <div class="eng-metric"><span>Gear Ratio</span><b>${ratio} : 1</b></div>
+      <div class="eng-metric"><span>Output Torque Gain</span><b>${ratio}×</b></div>
+      <div class="eng-metric"><span>Pitch Line Velocity</span><b>${(engParams.load * 0.14).toFixed(2)} m/s</b></div>
+    `;
+  }else if(activeEngLab === "rlc"){
+    const midY = h * 0.52;
+    const amp = 40 + engParams.load * 0.9;
+    const wFreq = 0.015 + engParams.speed * 0.0003;
+    const phaseShift = ((engParams.comp - 50) / 50) * (Math.PI / 2);
+
+    ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for(let x = 80; x <= w - 80; x += 4){
+      const y = midY - Math.sin(x * wFreq - t * 3) * amp;
+      if(x === 80) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = "#a78bfa"; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for(let x = 80; x <= w - 80; x += 4){
+      const y = midY - Math.sin(x * wFreq - t * 3 - phaseShift) * amp * 0.75;
+      if(x === 80) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    const pf = Math.cos(phaseShift).toFixed(3);
+    readout.innerHTML = `
+      <div class="eng-metric"><span>Phase Angle φ</span><b>${((phaseShift * 180) / Math.PI).toFixed(1)}°</b></div>
+      <div class="eng-metric"><span>Power Factor</span><b>${pf}</b></div>
+      <div class="eng-metric"><span>Drive Frequency</span><b>${(20 + engParams.speed * 1.8).toFixed(0)} Hz</b></div>
+    `;
+  }else{
+    const x0 = 220, y0 = 400, spanX = 480, spanY = 260;
+    ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for(let i = 0; i <= 120; i++){
+      const th = (i / 120) * Math.PI * 2;
+      const px = x0 + (0.5 + 0.42 * Math.cos(th)) * spanX;
+      const py = y0 - (0.45 + 0.38 * Math.sin(th) + 0.1 * Math.cos(2 * th)) * spanY * (engParams.load / 70);
+      if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.stroke();
+
+    const thCur = (t * 1.6) % (Math.PI * 2);
+    const curPx = x0 + (0.5 + 0.42 * Math.cos(thCur)) * spanX;
+    const curPy = y0 - (0.45 + 0.38 * Math.sin(thCur) + 0.1 * Math.cos(2 * thCur)) * spanY * (engParams.load / 70);
+    pushTrail(curPx, curPy);
+    drawMotionTrail(ctx, "#fb923c", 6);
+    ctx.fillStyle = "#fb923c";
+    ctx.beginPath(); ctx.arc(curPx, curPy, 7, 0, Math.PI * 2); ctx.fill();
+
+    const cr = (5 + (engParams.comp / 100) * 9).toFixed(1);
+    const eff = ((1 - Math.pow(Number(cr), -0.4)) * 100).toFixed(1);
+    readout.innerHTML = `
+      <div class="eng-metric"><span>Compression Ratio</span><b>${cr} : 1</b></div>
+      <div class="eng-metric"><span>Thermal Efficiency</span><b>${eff}%</b></div>
+      <div class="eng-metric"><span>Mean Effective Press.</span><b>${(0.8 + engParams.load * 0.02).toFixed(2)} MPa</b></div>
+    `;
+  }
+}
+
+/* ============ INTRO AMBIENT & HERO CANVAS ============ */
+function drawIntroCanvases(t){
+  const bgC = document.getElementById("introBgCanvas");
+  if(bgC){
+    if(bgC.width !== window.innerWidth || bgC.height !== window.innerHeight){
+      bgC.width = window.innerWidth; bgC.height = window.innerHeight;
+    }
+    const bctx = bgC.getContext("2d");
+    bctx.clearRect(0, 0, bgC.width, bgC.height);
+    bctx.fillStyle = "rgba(34,211,238,0.35)";
+    const count = prefersReducedMotion ? 12 : 36;
+    for(let i = 0; i < count; i++){
+      const px = ((i * 197 + t * (12 + (i % 5) * 4)) % Math.max(200, bgC.width));
+      const py = ((i * 131 + Math.sin(t * 0.6 + i) * 35 + bgC.height) % Math.max(200, bgC.height));
+      bctx.beginPath(); bctx.arc(px, py, 1.5 + (i % 3) * 0.7, 0, Math.PI * 2); bctx.fill();
+    }
+  }
+
+  const hC = document.getElementById("heroCanvas");
+  if(hC){
+    if(hC.width !== 900 || hC.height !== 506){ hC.width = 900; hC.height = 506; }
+    const sampleIdx = (Math.floor(t * 0.4) * 20) % TOPICS.length;
+    drawTopicCanvas(hC, TOPICS[sampleIdx], t, 72, 54, false, false);
+  }
+}
+
+/* ============ SELF-VERIFICATION & ANIMATION UI AUDIT ============ */
+function canvasHasPixels(offCanvas){
+  const ctx = offCanvas.getContext("2d");
+  const data = ctx.getImageData(0, 0, offCanvas.width, offCanvas.height).data;
+  for(let i = 3; i < data.length; i += 16){
+    if(data[i] > 10) return true;
+  }
+  return false;
+}
+
+function runVerificationAudit(){
+  const off = document.createElement("canvas");
+  off.width = 1000;
+  off.height = 560;
+
+  const branchChecks = BRANCHES.map((br, bIdx) => {
+    const sampleTopic = TOPICS.find(t => t.branchKey === br.key) || TOPICS[bIdx];
+    drawTopicCanvas(off, sampleTopic, 1.25 + bIdx * 0.1, 70, 55, false, false);
+    const drawn = canvasHasPixels(off);
+    return {
+      name: `Branch Diagram · ${br.name} (${br.key})`,
+      ok: drawn && Array.isArray(sampleTopic.legend) && sampleTopic.legend.length === 3,
+      detail: drawn ? `Active canvas + ${sampleTopic.legend.length} callouts` : "Empty canvas"
+    };
+  });
+
+  const simCanvasEl = document.getElementById("simCanvas");
+  const rect = simCanvasEl.getBoundingClientRect();
+  const uiChecks = [
+    { name: "Topic Catalog Count", ok: TOPICS.length === 240, detail: `${TOPICS.length} / 240 topics` },
+    { name: "Stage Canvas Aspect & Resolution", ok: simCanvasEl.width === 1000 && simCanvasEl.height === 560, detail: `${simCanvasEl.width}x${simCanvasEl.height}` },
+    { name: "Diagram Overlay & Speed Controls", ok: Boolean(document.getElementById("toggleVectorsBtn") && document.getElementById("toggleTrailsBtn") && document.getElementById("toggleLabelsBtn") && document.getElementById("toggleGridBtn") && document.getElementById("speedSlider")), detail: "Speed · Vectors · Trails · Labels · Grid active" },
+    { name: "Telemetry & Quiz Engine", ok: Boolean(document.getElementById("tele").children.length === 4 && document.getElementById("quizBody").querySelectorAll(".qopt").length === 4), detail: "4 telemetry chips · 4 quiz options" }
+  ];
+
+  const all = [...uiChecks, ...branchChecks];
+  const passed = all.filter(c => c.ok).length;
+
+  document.getElementById("verifSummary").innerHTML =
+    `Verified <b>${passed} / ${all.length}</b> animation, diagram, and UI checks · Canvas layout width: <b>${Math.round(rect.width)}px</b>`;
+
+  document.getElementById("verifRows").innerHTML = all.map(item => `
+    <div class="verif-row">
+      <span>${item.name} <span style="color:var(--dim)">(${item.detail})</span></span>
+      <span class="${item.ok ? "verif-pass" : "verif-fail"}">${item.ok ? "PASS" : "FAIL"}</span>
+    </div>
+  `).join("");
+
+  return { passed, total: all.length };
+}
+
+document.getElementById("openVerifBtn").addEventListener("click", () => {
+  runVerificationAudit();
+  document.getElementById("verifModal").classList.add("open");
+});
+document.getElementById("rerunVerifBtn").addEventListener("click", () => {
+  const res = runVerificationAudit();
+  toast(`Audit complete: <b>${res.passed}/${res.total}</b> checks passed`, "ok");
+});
+document.getElementById("closeVerifBtn").addEventListener("click", () => {
+  document.getElementById("verifModal").classList.remove("open");
+});
+document.getElementById("verifModal").addEventListener("click", e => {
+  if(e.target.id === "verifModal") e.currentTarget.classList.remove("open");
+});
+
+/* ============ MAIN ANIMATION LOOP ============ */
+let lastTs = performance.now();
+function loop(now){
+  try{
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+    lastTs = now;
+
+    if(!pageVisible){
+      requestAnimationFrame(loop);
+      return;
+    }
+
+    if(!paused){
+      const motionMult = prefersReducedMotion ? 0.35 : 1.0;
+      simTime += dt * speedScale * motionMult;
+    }
+
+    const introEl = document.getElementById("introOverlay");
+    if(introEl && !introEl.classList.contains("hidden")){
+      drawIntroCanvases(simTime);
+    }else if(activeView === "wb"){
+      const simC = document.getElementById("simCanvas");
+      if(simC){
+        if(simC.width !== 1000 || simC.height !== 560){ simC.width = 1000; simC.height = 560; }
+        drawTopicCanvas(simC, TOPICS[state.currentId - 1], simTime, paramA, paramB, true, !paused);
+      }
+    }else if(activeView === "gal"){
+      for(let i = 0; i < galCardsMeta.length; i++){
+        const item = galCardsMeta[i];
+        if(item && item.canvas) drawTopicCanvas(item.canvas, item.topic, simTime + i * 0.15, 65, 45, false, false);
+      }
+    }else if(activeView === "eng"){
+      drawEngLab(simTime);
+    }
+  }catch(err){
+    console.warn("Animation frame recovery:", err);
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ============ INIT ============ */
+updateUserBadge();
+updateStats();
+buildFilters();
+renderTopicList();
+selectTopic(state.currentId || 1);
+syncOverlayButtons();
+runVerificationAudit();
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
